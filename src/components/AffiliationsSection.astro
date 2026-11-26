@@ -1,0 +1,180 @@
+---
+import { affiliations } from '../data/affiliations';
+
+const categoryClass = (category: string) =>
+  `affiliation--${category.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+---
+
+<section
+  class="content-section affiliations"
+  id="affiliations"
+  aria-labelledby="affiliations-title"
+>
+  <h2 id="affiliations-title">Academic &amp; Professional Affiliations</h2>
+  <p class="section-lede">
+    Current appointments and memberships that connect my work with teaching, curriculum development,
+    interdisciplinary research and the wider geographic community.
+  </p>
+
+  <ul class="affiliation-list">
+    {
+      affiliations.map((affiliation) => (
+        <li class:list={['affiliation', categoryClass(affiliation.category)]}>
+          <p class="affiliation-category">
+            {affiliation.category}
+            {affiliation.since && <span> · Since {affiliation.since}</span>}
+          </p>
+          <h3>{affiliation.role}</h3>
+          <p class="affiliation-organization">
+            {affiliation.url && !affiliation.unit ? (
+              <a href={affiliation.url} target="_blank" rel="noreferrer">
+                {affiliation.organization}
+              </a>
+            ) : (
+              <span>{affiliation.organization}</span>
+            )}
+            {affiliation.unit && (
+              <span class="affiliation-unit">
+                {affiliation.url ? (
+                  <a href={affiliation.url} target="_blank" rel="noreferrer">
+                    {affiliation.unit}
+                  </a>
+                ) : (
+                  affiliation.unit
+                )}
+              </span>
+            )}
+          </p>
+          <p class="affiliation-summary">{affiliation.summary}</p>
+          {affiliation.contributions && (
+            <details class="affiliation-details">
+              <summary>
+                Role &amp; contributions
+                <span class="sr-only">
+                  : {affiliation.role}, {affiliation.organization}
+                </span>
+              </summary>
+              <ul>
+                {affiliation.contributions.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .affiliations h2 {
+    margin-bottom: 0;
+  }
+
+  .section-lede {
+    color: var(--muted);
+    margin: 12px 0 18px;
+  }
+
+  .affiliation-list {
+    display: grid;
+    gap: 0 36px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .affiliation {
+    --affiliation-accent: var(--accent);
+    border-top: 1px solid var(--divider);
+    display: grid;
+    gap: 4px;
+    margin: 0 !important;
+    padding: 16px 0 18px;
+  }
+
+  .affiliation--advisory-role {
+    --affiliation-accent: var(--link);
+  }
+
+  .affiliation--professional-fellowship {
+    --affiliation-accent: var(--gold);
+  }
+
+  .affiliation-category {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    margin: 0;
+  }
+
+  .affiliation-category::before {
+    background: var(--affiliation-accent);
+    border-radius: 50%;
+    content: '';
+    display: inline-block;
+    height: 7px;
+    margin-right: 8px;
+    transform: translateY(-1px);
+    width: 7px;
+  }
+
+  .affiliation h3 {
+    font-size: var(--text-h3);
+    margin: 2px 0 0;
+  }
+
+  .affiliation-organization {
+    display: grid;
+    font-size: var(--text-small);
+    font-weight: 500;
+    gap: 1px;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .affiliation-unit {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .affiliation-summary {
+    font-size: var(--text-small);
+    line-height: 1.6;
+    margin: 6px 0 0;
+  }
+
+  .affiliation-details {
+    margin-top: 4px;
+  }
+
+  .affiliation-details summary {
+    color: var(--link);
+    cursor: pointer;
+    font-size: var(--text-meta);
+    font-weight: 600;
+  }
+
+  .affiliation-details summary:hover {
+    color: var(--link-hover);
+  }
+
+  .affiliation-details ul {
+    font-size: var(--text-small);
+    line-height: 1.55;
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+
+  .affiliation-details li + li {
+    margin-top: 4px;
+  }
+
+  @media (max-width: 720px) {
+    .affiliation-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

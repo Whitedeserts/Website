@@ -1,12 +1,21 @@
 {
-  "pageTitle": "Mohamed Ahmed, PhD - GeoAI and Applied AI Leader",
-  "metaDescription": "Mohamed Ahmed is a GeoAI and applied machine learning leader building production-ready geospatial AI, GenAI, and Earth observation workflows.",
-  "socialTitle": "Mohamed Ahmed, PhD - GeoAI and Applied AI Leader",
+  "pageTitle": "Mohamed Ahmed, PhD, FRCGS - GeoAI and Applied AI Leader",
+  "metaDescription": "Mohamed Ahmed, PhD, FRCGS, is a GeoAI and applied machine learning leader building production-ready geospatial AI, GenAI, and Earth observation workflows.",
+  "socialTitle": "Mohamed Ahmed, PhD, FRCGS - GeoAI and Applied AI Leader",
   "socialDescription": "Personal website for Mohamed Ahmed, featuring GeoAI leadership, applied AI research, Earth observation work, publications, teaching, and technical writing.",
-  "name": "Mohamed Ahmed, PhD",
-  "eyebrow": "Location: 51.050° N - 114.085° W",
-  "eyebrowUrl": "https://www.arcgis.com/apps/mapviewer/index.html?center=-114.085,51.050&level=12&basemapUrl=https%3A%2F%2Fservices.arcgisonline.com%2FArcGIS%2Frest%2Fservices%2FWorld_Topo_Map%2FMapServer",
-  "intro": "I work at the intersection of spatial data, Earth observation, and applied AI. My path has taken me from geoscience and Arctic oceanography to building production GeoAI systems, and along the way I learned that the hardest part of AI is rarely the model itself. It is the quality of the data, context, and infrastructure that determines whether AI becomes genuinely useful.\n\nToday, I build GeoAI tools and workflows for research, government, and industry, and I still love just about anything involving maps.",  "details": {
+  "name": "Mohamed Ahmed, PhD, FRCGS",
+  "deck": "AI strategy & data science leader. Knowledge mobilizer. Science communicator.",
+  "location": {
+    "coordinates": "51.050° N, 114.085° W",
+    "place": "Calgary, Alberta",
+    "mapUrl": "https://www.arcgis.com/apps/mapviewer/index.html?center=-114.085,51.050&level=12&basemapUrl=https%3A%2F%2Fservices.arcgisonline.com%2FArcGIS%2Frest%2Fservices%2FWorld_Topo_Map%2FMapServer"
+  },
+  "resume": {
+    "label": "Resume",
+    "url": "/Resume/Mohamed_Ahmed_Resume.pdf"
+  },
+  "intro": "I work at the intersection of spatial data, Earth observation, and applied AI. My path has taken me from geoscience and Arctic oceanography to building production GeoAI systems, and along the way I learned that the hardest part of AI is rarely the model itself. It is the quality of the data, context, and infrastructure that determines whether AI becomes genuinely useful.\n\nToday, I build GeoAI tools and workflows for research, government, and industry, and I still love just about anything involving maps.",
+  "details": {
     "role": {
       "title": "Lead Data Scientist",
       "organization": "Esri Canada",
@@ -14,7 +23,6 @@
       "url": "https://www.esri.ca/en-ca/home",
       "suffixUrl": "https://hed.esri.ca/"
     },
-    
     "also": {
       "title": "Adjunct Professor",
       "organization": "University of Calgary",
@@ -53,9 +61,18 @@
     "activityLabel": "Mohamed Ahmed's LinkedIn"
   },
   "links": [
-    { "label": "About", "url": "/about" },
-    { "label": "Research", "url": "/research" },
-    { "label": "Work", "url": "/work" }
+    {
+      "label": "About",
+      "url": "/about"
+    },
+    {
+      "label": "Research",
+      "url": "/research"
+    },
+    {
+      "label": "Work",
+      "url": "/work"
+    }
   ],
   "featuredWork": [
     {
@@ -75,7 +92,11 @@
           "url": "https://storymaps.arcgis.com/collections/935ea93a85fb4126a2c23cb7bde33426?item=9"
         }
       ],
-      "tags": ["geoai", "beluga-whales", "earth-observation"]
+      "tags": [
+        "geoai",
+        "beluga-whales",
+        "earth-observation"
+      ]
     },
     {
       "title": "State of the Arctic Ocean: CO2 and acidification",
@@ -94,7 +115,11 @@
           "url": "https://youtu.be/t9GyA4onlbo"
         }
       ],
-      "tags": ["arctic-ocean", "co2", "ocean-acidification"]
+      "tags": [
+        "arctic-ocean",
+        "co2",
+        "ocean-acidification"
+      ]
     },
     {
       "title": "AI exposure across Canadian occupations",
@@ -109,7 +134,11 @@
           "url": "https://youtu.be/2RrD9V_yyMs"
         }
       ],
-      "tags": ["ai-exposure", "data-visualization", "canada-jobs"]
+      "tags": [
+        "ai-exposure",
+        "data-visualization",
+        "canada-jobs"
+      ]
     },
     {
       "title": "Geospatial foundation models for ArcGIS",
@@ -128,7 +157,11 @@
           "url": "https://arcg.is/1eiPmj0"
         }
       ],
-      "tags": ["foundation-models", "change-detection", "arcgis-pro"]
+      "tags": [
+        "foundation-models",
+        "change-detection",
+        "arcgis-pro"
+      ]
     },
     {
       "title": "Agentic AI for geospatial workflows",
@@ -143,7 +176,11 @@
           "url": "https://youtu.be/VvOpPu-rbSA"
         }
       ],
-      "tags": ["agentic-ai", "genai", "automation"]
+      "tags": [
+        "agentic-ai",
+        "genai",
+        "automation"
+      ]
     },
     {
       "title": "SAM 3.1 object tracking for ArcGIS",
@@ -162,7 +199,11 @@
           "url": "https://github.com/Whitedeserts/SAM31_ObjectTracker"
         }
       ],
-      "tags": ["sam-3-1", "object-tracking", "arcgis-deep-learning"]
+      "tags": [
+        "sam-3-1",
+        "object-tracking",
+        "arcgis-deep-learning"
+      ]
     }
   ],
   "whereIHelp": [
@@ -186,19 +227,83 @@
   "technicalToolkit": [
     {
       "category": "Geospatial & Earth Observation",
-      "tools": ["ArcGIS Pro", "ArcGIS Enterprise", "ArcGIS Online", "ArcGIS API for Python", "ArcPy", "DLPK", "Raster Analytics", "Google Earth Engine", "QGIS", "GDAL", "PostGIS", "GeoServer"]
+      "tools": [
+        "ArcGIS Pro",
+        "ArcGIS Enterprise",
+        "ArcGIS Online",
+        "ArcGIS API for Python",
+        "ArcPy",
+        "DLPK",
+        "Raster Analytics",
+        "Google Earth Engine",
+        "QGIS",
+        "GDAL",
+        "PostGIS",
+        "GeoServer"
+      ]
     },
     {
       "category": "AI, ML & Generative AI",
-      "tools": ["PyTorch", "TensorFlow", "Scikit-learn", "Hugging Face", "Deep Learning", "Computer Vision", "Vision Transformers", "Foundation Models", "Explainable AI", "LLMs", "RAG", "Agentic AI", "MCP", "LangChain", "OpenAI API", "Azure OpenAI", "Google Vertex AI" ]
+      "tools": [
+        "PyTorch",
+        "TensorFlow",
+        "Scikit-learn",
+        "Hugging Face",
+        "Deep Learning",
+        "Computer Vision",
+        "Vision Transformers",
+        "Foundation Models",
+        "Explainable AI",
+        "LLMs",
+        "RAG",
+        "Agentic AI",
+        "MCP",
+        "LangChain",
+        "OpenAI API",
+        "Azure OpenAI",
+        "Google Vertex AI"
+      ]
     },
     {
       "category": "Scientific & Data Computing",
-      "tools": ["Python", "R", "SQL", "NumPy", "Pandas", "SciPy", "Jupyter", "GeoPandas", "Rasterio", "Xarray", "Dask", "Matplotlib", "Seaborn", "Plotly", "Bokeh", "Streamlit"]
+      "tools": [
+        "Python",
+        "R",
+        "SQL",
+        "NumPy",
+        "Pandas",
+        "SciPy",
+        "Jupyter",
+        "GeoPandas",
+        "Rasterio",
+        "Xarray",
+        "Dask",
+        "Matplotlib",
+        "Seaborn",
+        "Plotly",
+        "Bokeh",
+        "Streamlit"
+      ]
     },
     {
       "category": "Cloud, Engineering & MLOps",
-      "tools": ["Google Cloud", "Azure AI", "AWS", "Docker", "Version Control", "FastAPI", "REST APIs", "MLOps", "Model Serving", "CI/CD", "Kubernetes", "Kubeflow", "Data Engineering", "Data Pipelines", "Data Lakes"]
+      "tools": [
+        "Google Cloud",
+        "Azure AI",
+        "AWS",
+        "Docker",
+        "Version Control",
+        "FastAPI",
+        "REST APIs",
+        "MLOps",
+        "Model Serving",
+        "CI/CD",
+        "Kubernetes",
+        "Kubeflow",
+        "Data Engineering",
+        "Data Pipelines",
+        "Data Lakes"
+      ]
     }
   ],
   "recentWriting": [
@@ -228,13 +333,37 @@
     "secondaryUrl": "mailto:contact@mohamedahmed.ca"
   },
   "footerLinks": [
-    { "label": "Email", "url": "mailto:contact@mohamedahmed.ca" },
-    { "label": "YouTube", "url": "https://www.youtube.com/@GeospatialNerd" },
-    { "label": "Research", "url": "/research" },
-    { "label": "Download Resume", "url": "/Resume/Mohamed_Ahmed_Resume.pdf" }
+    {
+      "label": "Email",
+      "url": "mailto:contact@mohamedahmed.ca"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/mohamedmmahmed/"
+    },
+    {
+      "label": "Google Scholar",
+      "url": "https://scholar.google.com/citations?user=P0ZFKvwAAAAJ&hl=en"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@GeospatialNerd"
+    },
+    {
+      "label": "Publications",
+      "url": "/publications"
+    },
+    {
+      "label": "Download Resume",
+      "url": "/Resume/Mohamed_Ahmed_Resume.pdf"
+    }
   ],
   "photo": {
     "publicPath": "/photo/mohammed-inspire-headshot.webp",
     "alt": "Portrait of Mohamed Ahmed"
+  },
+  "scholar": {
+    "label": "Google Scholar",
+    "url": "https://scholar.google.com/citations?user=P0ZFKvwAAAAJ&hl=en"
   }
 }

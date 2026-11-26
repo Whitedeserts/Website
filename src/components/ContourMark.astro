@@ -1,0 +1,41 @@
+---
+import { contourPaths } from '../lib/contours';
+
+interface Props {
+  /** Nested elevation contours with their peak offset toward the upper right. */
+  rings?: number;
+  class?: string;
+  seed?: number;
+}
+
+const { rings = 9, class: className, seed = 3 } = Astro.props;
+
+const paths = contourPaths(seed, rings);
+---
+
+<svg
+  class:list={['contour-mark', className]}
+  viewBox="0 0 460 340"
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="xMidYMid slice"
+>
+  {
+    paths.map(({ d, index }) => (
+      <path d={d} class:list={{ 'contour-mark__index': index % 4 === 3 }} />
+    ))
+  }
+</svg>
+
+<style>
+  .contour-mark {
+    fill: none;
+    pointer-events: none;
+    stroke: currentColor;
+    stroke-width: 0.8;
+  }
+
+  .contour-mark__index {
+    stroke-width: 1.4;
+  }
+</style>

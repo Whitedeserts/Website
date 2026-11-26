@@ -1,0 +1,827 @@
+---
+import {
+  engagementLocations,
+  locationMix,
+  locationMixLabels,
+  talksForHost,
+  type LocationMix,
+} from '../data/speaking';
+
+const regions = [...new Set(engagementLocations.map((location) => location.region))];
+const legend: LocationMix[] = ['academic', 'event', 'both'];
+const mapData = engagementLocations.map((location) => ({
+  ...location,
+  hosts: location.hosts.map((host) => ({
+    ...host,
+    talks: talksForHost(host.name).map(({ year, title, type }) => ({ year, title, type })),
+  })),
+}));
+---
+
+<section
+  class="speaking-section engagement-map"
+  id="engagement-map"
+  aria-labelledby="engagement-map-title"
+  data-engagement-map
+>
+  <div class="speaking-section-heading">
+    <h2 id="engagement-map-title">Connecting with the Geospatial Community Across Canada</h2>
+    <p class="speaking-section-intro">
+      From coast to coast, engaging with universities, researchers, students and industry
+      professionals to advance geospatial science, artificial intelligence and innovation.
+    </p>
+  </div>
+
+  <div class="engagement-layout">
+    <div class="engagement-map-panel">
+      <div class="engagement-map-frame" data-map-frame>
+        <p class="engagement-map-status" data-map-status role="status">Loading interactive map…</p>
+      </div>
+      <div class="engagement-map-note">
+        <ul class="engagement-legend" aria-label="Map legend">
+          {
+            legend.map((mix) => (
+              <li>
+                <span
+                  class:list={['engagement-swatch', `engagement-swatch--${mix}`]}
+                  aria-hidden="true"
+                />
+                {locationMixLabels[mix]}
+              </li>
+            ))
+          }
+        </ul>
+        <p>Select a marker or a city in the list to see where I have spoken.</p>
+      </div>
+    </div>
+
+    <div class="engagement-list-panel">
+      <div class="engagement-filters" role="search" aria-label="Filter engagement locations">
+        <label class="engagement-filter engagement-filter--search">
+          <span>Search</span>
+          <input
+            type="search"
+            placeholder="Institution or city"
+            autocomplete="off"
+            data-filter-search
+          />
+        </label>
+        <label class="engagement-filter">
+          <span>Province</span>
+          <select data-filter-region>
+            <option value="">All provinces</option>
+            {regions.map((region) => <option value={region}>{region}</option>)}
+          </select>
+        </label>
+        <label class="engagement-filter">
+          <span>Type</span>
+          <select data-filter-type>
+            <option value="">All types</option>
+            <option value="academic">Academic institutions</option>
+            <option value="event">Conferences &amp; events</option>
+          </select>
+        </label>
+      </div>
+      <p class="engagement-summary" aria-live="polite" data-filter-summary hidden></p>
+
+      <div class="engagement-list" data-engagement-list>
+        {
+          regions.map((region) => (
+            <section class="engagement-region" data-region={region} aria-label={region}>
+              <h3>{region}</h3>
+              <ul>
+                {engagementLocations
+                  .filter((location) => location.region === region)
+                  .map((location) => (
+                    <li class="engagement-city" data-city={location.id}>
+                      <button
+                        type="button"
+                        class="engagement-city-button"
+                        data-show-city={location.id}
+                      >
+                        <span
+                          class:list={[
+                            'engagement-swatch',
+                            `engagement-swatch--${locationMix(location.hosts)}`,
+                          ]}
+                          aria-hidden="true"
+                        />
+                        <span class="engagement-city-name">{location.city}</span>
+                        <span class="engagement-city-action" aria-hidden="true">
+                          Show on map
+                        </span>
+                        <span class="sr-only">: show on map</span>
+                      </button>
+                      <ul class="engagement-hosts">
+                        {location.hosts.map((host) => (
+                          <li
+                            data-host
+                            data-host-type={host.type}
+                            data-search={`${host.name} ${location.city} ${region}`.toLowerCase()}
+                          >
+                            <span
+                              class:list={['engagement-dot', `engagement-dot--${host.type}`]}
+                              aria-hidden="true"
+                            />
+                            {host.name}
+                            {host.type === 'event' && (
+                              <span class="sr-only"> (conference or event)</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))
+        }
+        <p class="engagement-empty" hidden data-filter-empty>No locations match these filters.</p>
+      </div>
+    </div>
+  </div>
+
+  <script
+    is:inline
+    type="application/json"
+    data-engagement-data
+    set:html={JSON.stringify(mapData)}
+  />
+</section>
+
+<script>
+  type HostType = 'academic' | 'event';
+  type MapHost = {
+    name: string;
+    type: HostType;
+    talks: { year: number; title: string; type: string }[];
+  };
+  type MapLocation = {
+    id: string;
+    city: string;
+    region: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+    hosts: MapHost[];
+  };
+  type MapApi = {
+    update: (locations: MapLocation[]) => Promise<void>;
+    showCity: (id: string) => Promise<void>;
+  };
+
+  type ArcGISGlobal = { import: (modules: string[]) => Promise<any[]> };
+
+  const SDK_URL = 'https://js.arcgis.com/5.2/';
+  const SDK_TIMEOUT_MS = 20000;
+
+  const section = document.querySelector<HTMLElement>('[data-engagement-map]');
+
+  const loadSdk = () =>
+    new Promise<ArcGISGlobal>((resolve, reject) => {
+      const existing = (window as unknown as { $arcgis?: ArcGISGlobal }).$arcgis;
+      if (existing) return resolve(existing);
+
+      const timer = window.setTimeout(() => reject(new Error('Timed out')), SDK_TIMEOUT_MS);
+      const script = document.createElement('script');
+      script.type = 'module';
+      script.src = SDK_URL;
+      script.onload = () => {
+        window.clearTimeout(timer);
+        const arcgis = (window as unknown as { $arcgis?: ArcGISGlobal }).$arcgis;
+        if (arcgis) resolve(arcgis);
+        else reject(new Error('SDK unavailable'));
+      };
+      script.onerror = () => {
+        window.clearTimeout(timer);
+        reject(new Error('SDK failed to load'));
+      };
+      document.head.append(script);
+    });
+
+  const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+
+  const escapeHtml = (value: string) =>
+    value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+
+  if (section) {
+    const data = JSON.parse(
+      section.querySelector('[data-engagement-data]')?.textContent || '[]',
+    ) as MapLocation[];
+    const frame = section.querySelector<HTMLElement>('[data-map-frame]');
+    const status = section.querySelector<HTMLElement>('[data-map-status]');
+    const searchInput = section.querySelector<HTMLInputElement>('[data-filter-search]');
+    const regionSelect = section.querySelector<HTMLSelectElement>('[data-filter-region]');
+    const typeSelect = section.querySelector<HTMLSelectElement>('[data-filter-type]');
+    const summary = section.querySelector<HTMLElement>('[data-filter-summary]');
+    const empty = section.querySelector<HTMLElement>('[data-filter-empty]');
+    const state = { search: '', region: '', type: '' };
+    let mapApi: MapApi | null = null;
+    let mapLoading: Promise<void> | null = null;
+    let pendingCity: string | null = null;
+
+    const hostMatches = (host: MapHost, location: MapLocation) =>
+      (!state.type || host.type === state.type) &&
+      (!state.region || location.region === state.region) &&
+      (!state.search ||
+        `${host.name} ${location.city} ${location.region}`.toLowerCase().includes(state.search));
+
+    const filteredLocations = () =>
+      data
+        .map((location) => ({
+          ...location,
+          hosts: location.hosts.filter((host) => hostMatches(host, location)),
+        }))
+        .filter((location) => location.hosts.length > 0);
+
+    const updateList = () => {
+      section.querySelectorAll<HTMLElement>('[data-region]').forEach((regionElement) => {
+        let regionVisible = false;
+
+        regionElement.querySelectorAll<HTMLElement>('[data-city]').forEach((cityElement) => {
+          let visibleHosts = 0;
+          const location = data.find((item) => item.id === cityElement.dataset.city);
+
+          cityElement.querySelectorAll<HTMLElement>('[data-host]').forEach((hostElement, index) => {
+            const host = location?.hosts[index];
+            const visible = Boolean(location && host && hostMatches(host, location));
+            hostElement.hidden = !visible;
+            if (visible) visibleHosts += 1;
+          });
+
+          cityElement.hidden = visibleHosts === 0;
+          if (visibleHosts > 0) regionVisible = true;
+        });
+
+        regionElement.hidden = !regionVisible;
+      });
+
+      const locations = filteredLocations();
+      const filtered = Boolean(state.search || state.region || state.type);
+      if (summary) {
+        summary.textContent = !filtered
+          ? ''
+          : locations.length === 0
+            ? 'No matching locations'
+            : `Showing ${locations.length} ${locations.length === 1 ? 'city' : 'cities'}`;
+        summary.hidden = !filtered;
+      }
+      if (empty) empty.hidden = locations.length > 0;
+      void mapApi?.update(locations);
+    };
+
+    const createMap = async () => {
+      if (!frame || !status) return;
+      status.textContent = 'Loading interactive map…';
+
+      const arcgis = await loadSdk();
+      const [FeatureLayer, Graphic, Extent] = await arcgis.import([
+        '@arcgis/core/layers/FeatureLayer.js',
+        '@arcgis/core/Graphic.js',
+        '@arcgis/core/geometry/Extent.js',
+      ]);
+
+      const mapElement = document.createElement('arcgis-map') as HTMLElement & Record<string, any>;
+      mapElement.setAttribute('basemap', isDark() ? 'dark-gray-vector' : 'gray-vector');
+      mapElement.setAttribute('aria-label', 'Map of speaking engagement locations across Canada');
+      const zoom = document.createElement('arcgis-zoom');
+      zoom.setAttribute('slot', 'top-left');
+      const home = document.createElement('arcgis-home') as HTMLElement & Record<string, any>;
+      home.setAttribute('slot', 'top-left');
+      home.setAttribute('label', 'Reset to national view');
+      mapElement.append(zoom, home);
+      frame.classList.toggle('calcite-mode-dark', isDark());
+      frame.append(mapElement);
+
+      await mapElement.viewOnReady();
+      const view = mapElement.view;
+      view.navigation.mouseWheelZoomEnabled = false;
+      view.navigation.browserTouchPanEnabled = false;
+      view.constraints = { rotationEnabled: false, minZoom: 1, snapToZoom: false };
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const lons = data.map((location) => location.longitude);
+      const lats = data.map((location) => location.latitude);
+      const nationalExtent = new Extent({
+        xmin: Math.min(...lons) - 2.5,
+        xmax: Math.max(...lons) + 2.5,
+        ymin: Math.min(...lats) - 1.5,
+        ymax: Math.max(...lats) + 2.5,
+        spatialReference: { wkid: 4326 },
+      });
+      await view.goTo(nationalExtent, { animate: false });
+      home.viewpoint = view.viewpoint.clone();
+
+      const buildPopup = (locationId: string) => {
+        const location = filteredLocations().find((item) => item.id === locationId);
+        const container = document.createElement('div');
+        if (!location) return container;
+
+        const items = location.hosts
+          .map((host) => {
+            const talks = host.talks.length
+              ? `<ul style="margin:4px 0 0;padding-left:18px">${host.talks
+                  .map(
+                    (talk) =>
+                      `<li>${talk.year} · ${escapeHtml(talk.title)} <span style="opacity:.75">(${escapeHtml(talk.type)})</span></li>`,
+                  )
+                  .join('')}</ul>`
+              : '';
+            const label =
+              host.type === 'event' ? 'Conference or industry event' : 'Academic institution';
+            return `<li style="margin:0 0 8px"><strong>${escapeHtml(host.name)}</strong><br><span style="opacity:.75">${label}</span>${talks}</li>`;
+          })
+          .join('');
+
+        container.innerHTML = `<ul style="margin:0;padding-left:18px">${items}</ul>`;
+        return container;
+      };
+
+      const mixOf = (location: MapLocation) => {
+        const types = new Set(location.hosts.map((host) => host.type));
+        return types.size > 1 ? 'both' : (location.hosts[0]?.type ?? 'academic');
+      };
+
+      const createLayer = (locations: MapLocation[]) => {
+        const dark = isDark();
+        const green = dark ? '#3fa98c' : '#1f4e43';
+        const gold = '#c48736';
+        const halo = dark ? '#0f1613' : '#ffffff';
+
+        return new FeatureLayer({
+          title: 'Speaking engagement locations',
+          source: locations.map(
+            (location, index) =>
+              new Graphic({
+                geometry: {
+                  type: 'point',
+                  longitude: location.longitude,
+                  latitude: location.latitude,
+                },
+                attributes: {
+                  ObjectID: index + 1,
+                  locationId: location.id,
+                  city: location.city,
+                  region: location.region,
+                  mix: mixOf(location),
+                },
+              }),
+          ),
+          objectIdField: 'ObjectID',
+          geometryType: 'point',
+          spatialReference: { wkid: 4326 },
+          fields: [
+            { name: 'ObjectID', type: 'oid' },
+            { name: 'locationId', type: 'string' },
+            { name: 'city', type: 'string', alias: 'City' },
+            { name: 'region', type: 'string', alias: 'Province' },
+            { name: 'mix', type: 'string', alias: 'Engagement type' },
+          ],
+          outFields: ['*'],
+          renderer: {
+            type: 'unique-value',
+            field: 'mix',
+            uniqueValueInfos: [
+              {
+                value: 'academic',
+                label: 'Academic institutions',
+                symbol: {
+                  type: 'simple-marker',
+                  style: 'circle',
+                  color: green,
+                  size: 11,
+                  outline: { color: halo, width: 1.5 },
+                },
+              },
+              {
+                value: 'event',
+                label: 'Conferences and events',
+                symbol: {
+                  type: 'simple-marker',
+                  style: 'diamond',
+                  color: gold,
+                  size: 13,
+                  outline: { color: halo, width: 1.5 },
+                },
+              },
+              {
+                value: 'both',
+                label: 'Academic institutions and events',
+                symbol: {
+                  type: 'simple-marker',
+                  style: 'circle',
+                  color: green,
+                  size: 14,
+                  outline: { color: gold, width: 3 },
+                },
+              },
+            ],
+          },
+          popupTemplate: {
+            title: '{city}, {region}',
+            outFields: ['*'],
+            content: (event: any) => buildPopup(event.graphic.attributes.locationId),
+          },
+        });
+      };
+
+      let layer = createLayer(filteredLocations());
+      mapElement.map.add(layer);
+
+      const replaceLayer = async (locations: MapLocation[]) => {
+        view.closePopup?.();
+        mapElement.map.remove(layer);
+        layer.destroy();
+        layer = createLayer(locations);
+        mapElement.map.add(layer);
+        await layer.load();
+      };
+
+      mapApi = {
+        update: replaceLayer,
+        showCity: async (id: string) => {
+          await layer.load();
+          const { features } = await layer.queryFeatures({
+            where: `locationId = '${id.replace(/'/g, "''")}'`,
+            returnGeometry: true,
+            outFields: ['*'],
+          });
+          const feature = features[0];
+          if (!feature) return;
+          await view.goTo(
+            { target: feature.geometry, zoom: Math.max(view.zoom, 8) },
+            { animate: !reduceMotion },
+          );
+          view.openPopup({ features: [feature], location: feature.geometry });
+        },
+      };
+
+      new MutationObserver(() => {
+        mapElement.setAttribute('basemap', isDark() ? 'dark-gray-vector' : 'gray-vector');
+        frame.classList.toggle('calcite-mode-dark', isDark());
+        void replaceLayer(filteredLocations());
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      status.hidden = true;
+
+      if (pendingCity) {
+        const id = pendingCity;
+        pendingCity = null;
+        await mapApi.showCity(id);
+      }
+    };
+
+    const ensureMap = () => {
+      if (!mapLoading) {
+        mapLoading = createMap().catch(() => {
+          frame?.classList.add('is-unavailable');
+          if (status) {
+            status.hidden = false;
+            status.textContent =
+              'The interactive map could not be loaded. Every location is listed alongside.';
+          }
+        });
+      }
+      return mapLoading;
+    };
+
+    if (frame && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            void ensureMap();
+          }
+        },
+        { rootMargin: '300px 0px' },
+      );
+      observer.observe(frame);
+    } else {
+      void ensureMap();
+    }
+
+    searchInput?.addEventListener('input', () => {
+      state.search = searchInput.value.trim().toLowerCase();
+      updateList();
+    });
+    regionSelect?.addEventListener('change', () => {
+      state.region = regionSelect.value;
+      updateList();
+    });
+    typeSelect?.addEventListener('change', () => {
+      state.type = typeSelect.value;
+      updateList();
+    });
+
+    section.querySelectorAll<HTMLButtonElement>('[data-show-city]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const id = button.dataset.showCity;
+        if (!id) return;
+
+        const frameBox = frame?.getBoundingClientRect();
+        if (frameBox && (frameBox.bottom < 0 || frameBox.top > window.innerHeight)) {
+          frame?.scrollIntoView({ block: 'center' });
+        }
+
+        if (mapApi) {
+          await mapApi.showCity(id);
+        } else {
+          pendingCity = id;
+          await ensureMap();
+        }
+      });
+    });
+  }
+</script>
+
+<style>
+  .engagement-layout {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+  }
+
+  .engagement-map-panel {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .engagement-map-frame {
+    background: var(--thumb-placeholder-background);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    height: clamp(360px, 52vw, 560px);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .engagement-map-frame :global(arcgis-map) {
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
+
+  .engagement-map-status {
+    align-items: center;
+    color: var(--muted);
+    display: flex;
+    font-weight: 700;
+    inset: 0;
+    justify-content: center;
+    margin: 0;
+    padding: 24px;
+    position: absolute;
+    text-align: center;
+  }
+
+  .engagement-map-status[hidden] {
+    display: none;
+  }
+
+  .engagement-map-note {
+    align-items: start;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.86rem;
+    gap: 6px 18px;
+    justify-content: space-between;
+  }
+
+  .engagement-map-note p {
+    margin: 0;
+    max-width: 52ch;
+  }
+
+  .engagement-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .engagement-legend li {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .engagement-dot,
+  .engagement-swatch {
+    border-radius: 999px;
+    display: inline-block;
+    flex: none;
+  }
+
+  .engagement-dot {
+    height: 8px;
+    width: 8px;
+  }
+
+  .engagement-dot--academic {
+    background: var(--accent-strong);
+  }
+
+  .engagement-dot--event {
+    background: var(--gold);
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  .engagement-swatch {
+    background: var(--accent-strong);
+    border: 1.5px solid var(--surface);
+    box-shadow: 0 0 0 1px rgba(var(--shadow-rgb), 0.18);
+    height: 12px;
+    width: 12px;
+  }
+
+  .engagement-swatch--event {
+    background: var(--gold);
+    border-radius: 2px;
+    height: 10px;
+    margin: 0 1px;
+    transform: rotate(45deg);
+    width: 10px;
+  }
+
+  .engagement-swatch--both {
+    border: 3px solid var(--gold);
+    box-shadow: none;
+    height: 14px;
+    width: 14px;
+  }
+
+  .engagement-list-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(clamp(360px, 52vw, 560px) + 48px);
+    min-width: 0;
+  }
+
+  .engagement-filters {
+    border-bottom: 1px solid var(--divider);
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px;
+  }
+
+  .engagement-filter {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .engagement-filter--search {
+    grid-column: 1 / -1;
+  }
+
+  .engagement-filter span {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 400;
+  }
+
+  .engagement-filter input,
+  .engagement-filter select {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+    min-width: 0;
+    padding: 7px 9px;
+    width: 100%;
+  }
+
+  .engagement-summary {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin: 0;
+    padding: 10px 14px 0;
+  }
+
+  .engagement-summary[hidden] {
+    display: none;
+  }
+
+  .engagement-list {
+    overflow-y: auto;
+    padding: 4px 14px 14px;
+  }
+
+  .engagement-region[hidden],
+  .engagement-city[hidden],
+  .engagement-hosts li[hidden] {
+    display: none;
+  }
+
+  .engagement-region h3 {
+    color: var(--gold-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    margin: 14px 0 4px;
+  }
+
+  .engagement-region > ul,
+  .engagement-hosts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .engagement-city {
+    border-top: 1px solid var(--divider);
+    padding: 6px 0 8px;
+  }
+
+  .engagement-city-button {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-weight: 600;
+    gap: 10px;
+    justify-content: flex-start;
+    margin: 0 -6px;
+    padding: 4px 6px;
+    text-align: left;
+    width: calc(100% + 12px);
+  }
+
+  .engagement-city-button:hover {
+    background: rgba(var(--accent-rgb), 0.08);
+    color: var(--accent-strong);
+  }
+
+  .engagement-city-action {
+    color: var(--link);
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-left: auto;
+    opacity: 0;
+  }
+
+  .engagement-city-button:hover .engagement-city-action,
+  .engagement-city-button:focus-visible .engagement-city-action {
+    opacity: 1;
+  }
+
+  .engagement-hosts {
+    padding-left: 24px;
+  }
+
+  .engagement-hosts li {
+    align-items: baseline;
+    color: var(--muted);
+    display: flex;
+    font-size: 0.9rem;
+    gap: 8px;
+    line-height: 1.4;
+    margin: 3px 0 0;
+  }
+
+  .engagement-hosts .engagement-dot {
+    transform: translateY(-1px);
+  }
+
+  .engagement-hosts .engagement-dot--event {
+    transform: translateY(-1px) rotate(45deg);
+  }
+
+  .engagement-empty {
+    color: var(--muted);
+    margin: 16px 0 0;
+  }
+
+  @media (max-width: 900px) {
+    .engagement-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .engagement-list-panel {
+      max-height: 520px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .engagement-filters {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

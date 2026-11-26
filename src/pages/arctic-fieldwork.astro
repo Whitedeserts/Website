@@ -1,56 +1,116 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { arcticImages } from '../data/arcticFieldwork';
+import { arcticImages, arcticSrc, arcticSrcSet } from '../data/arcticFieldwork';
 
-const heroImage = arcticImages[0];
+const [heroImage, ...galleryImages] = arcticImages;
+const lightboxImages = arcticImages.map((image) => ({
+  src: arcticSrc(image, 1600),
+  alt: image.alt,
+  caption: image.caption,
+}));
+const fieldNotes = [
+  { label: 'Region', value: 'Canadian Arctic Archipelago and Hudson Bay' },
+  { label: 'Research focus', value: 'Air-sea CO₂ exchange and marine carbon cycling' },
+  { label: 'Working from', value: 'Research icebreakers, small boats and sea ice' },
+  {
+    label: 'Doctoral thesis',
+    value:
+      'Air-Sea CO₂ Cycling in Arctic Coastal Seas: Case Studies in the Canadian Arctic Archipelago and Hudson Bay',
+  },
+];
 ---
 
 <SiteLayout
   title="Arctic Fieldwork | Mohamed Ahmed"
   description="Photographs from Mohamed Ahmed’s scientific fieldwork across the Canadian Arctic, including oceanographic research, sea-ice environments, and Arctic Earth observation."
 >
-  <section class="arctic-page">
-    <header class="arctic-hero">
-      <p class="eyebrow">Field archive</p>
-      <h1>Arctic Fieldwork</h1>
-      <p>
-        A visual record of field campaigns across the Canadian Arctic: collecting oceanographic observations,
-        working from research vessels and sea ice, and studying environments that shaped my early research in
-        Earth observation and marine carbon cycling.
-      </p>
-      <img src={heroImage.src} alt={heroImage.alt} loading="eager" decoding="async" />
+  <article class="arctic-page">
+    <header class="arctic-intro">
+      <div>
+        <p class="eyebrow">Field archive</p>
+        <h1>Arctic Fieldwork</h1>
+        <p class="arctic-lead">
+          A visual record of field campaigns across the Canadian Arctic: collecting oceanographic
+          observations, working from research vessels and sea ice, and studying environments that
+          shaped my early research in Earth observation and marine carbon cycling.
+        </p>
+        <p>
+          Using field observations, satellite data, spatial analysis and environmental modelling, I
+          studied air-sea CO₂ exchange and the variability of carbon fluxes in Arctic waters. That
+          experience still shapes how I approach AI: complex environmental systems rarely reduce to
+          a single model, dataset or metric.
+        </p>
+      </div>
+      <aside class="field-notes" aria-label="Field notes">
+        <p class="field-notes-title">Field notes</p>
+        <dl>
+          {
+            fieldNotes.map((note) => (
+              <div>
+                <dt>{note.label}</dt>
+                <dd>{note.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
     </header>
 
-    <section class="arctic-gallery" aria-label="Arctic fieldwork photo gallery">
+    <figure class="arctic-hero">
+      <button type="button" class="arctic-open" data-gallery-index="0" aria-label={`View larger: ${heroImage.caption}`}>
+        <img
+          src={arcticSrc(heroImage, 1600)}
+          srcset={arcticSrcSet(heroImage)}
+          sizes="(max-width: 1160px) calc(100vw - 40px), 1120px"
+          width={heroImage.width}
+          height={heroImage.height}
+          alt={heroImage.alt}
+          loading="eager"
+          decoding="async"
+        />
+      </button>
+      <figcaption>{heroImage.caption}</figcaption>
+    </figure>
+
+    <section class="arctic-gallery" aria-label="Arctic fieldwork photographs">
       {
-        arcticImages.map((image, index) => (
-          <button
-            class="gallery-item"
-            type="button"
-            data-gallery-index={index}
-            aria-label={`Open image ${index + 1}: ${image.title ?? image.alt}`}
-          >
-            <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
-            {(image.title || image.location || image.year) && (
-              <span class="gallery-caption">
-                {image.title && <strong>{image.title}</strong>}
-                {(image.location || image.year) && <small>{[image.location, image.year].filter(Boolean).join(' · ')}</small>}
-              </span>
-            )}
-          </button>
+        galleryImages.map((image, index) => (
+          <figure class="gallery-item">
+            <button
+              type="button"
+              class="arctic-open"
+              data-gallery-index={index + 1}
+              aria-label={`View larger: ${image.caption}`}
+            >
+              <img
+                src={arcticSrc(image, 800)}
+                srcset={arcticSrcSet(image)}
+                sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) 45vw, 360px"
+                width={image.width}
+                height={image.height}
+                alt={image.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <figcaption>{image.caption}</figcaption>
+          </figure>
         ))
       }
     </section>
 
     <section class="arctic-research-link" aria-labelledby="arctic-research-heading">
-      <h2 id="arctic-research-heading">Fieldwork And Research</h2>
+      <h2 id="arctic-research-heading">Fieldwork and research</h2>
       <p>
-        These field campaigns formed part of my research into Arctic marine carbon cycling, air-sea CO2 exchange,
-        and environmental change across northern Canada.
+        These field campaigns formed part of my research into Arctic marine carbon cycling, air-sea
+        CO₂ exchange, and environmental change across northern Canada.
       </p>
-      <a href="/research">Explore my research →</a>
+      <p class="arctic-research-links">
+        <a href="/research">Explore my research →</a>
+        <a href="/publications">Read the publications →</a>
+      </p>
     </section>
-  </section>
+  </article>
 
   <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Arctic fieldwork image viewer">
     <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close image viewer">Close</button>
@@ -62,7 +122,7 @@ const heroImage = arcticImages[0];
     <button class="lightbox-nav lightbox-next" type="button" data-lightbox-next aria-label="Next image">Next</button>
   </div>
 
-  <script is:inline type="application/json" id="arctic-gallery-data" set:html={JSON.stringify(arcticImages)} />
+  <script is:inline type="application/json" id="arctic-gallery-data" set:html={JSON.stringify(lightboxImages)} />
   <script is:inline>
     const galleryData = document.getElementById('arctic-gallery-data');
     const images = JSON.parse(galleryData?.textContent || '[]');
@@ -79,7 +139,6 @@ const heroImage = arcticImages[0];
     const setImage = (index) => {
       activeIndex = (index + images.length) % images.length;
       const image = images[activeIndex];
-      const caption = [image.title, image.location, image.year, image.caption].filter(Boolean).join(' · ');
 
       if (lightboxImage instanceof HTMLImageElement) {
         lightboxImage.src = image.src;
@@ -87,8 +146,7 @@ const heroImage = arcticImages[0];
       }
 
       if (lightboxCaption instanceof HTMLElement) {
-        lightboxCaption.textContent = caption;
-        lightboxCaption.hidden = !caption;
+        lightboxCaption.textContent = `${image.caption} (${activeIndex + 1} of ${images.length})`;
       }
     };
 
@@ -104,14 +162,13 @@ const heroImage = arcticImages[0];
       if (!(lightbox instanceof HTMLElement)) return;
       lightbox.hidden = true;
       document.body.style.overflow = '';
-      const trigger = galleryButtons[activeIndex];
+      const trigger = galleryButtons.find((button) => Number(button.getAttribute('data-gallery-index')) === activeIndex);
       if (trigger instanceof HTMLButtonElement) trigger.focus();
     };
 
     galleryButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        const index = Number(button.getAttribute('data-gallery-index'));
-        openLightbox(index);
+        openLightbox(Number(button.getAttribute('data-gallery-index')));
       });
     });
 
@@ -146,128 +203,139 @@ const heroImage = arcticImages[0];
 </SiteLayout>
 
 <style>
-  .arctic-page {
+  .arctic-intro {
+    align-items: end;
     display: grid;
-    gap: 42px;
+    gap: 28px clamp(28px, 5vw, 64px);
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+    margin-bottom: clamp(28px, 4vw, 40px);
   }
 
-  .arctic-hero {
-    display: grid;
-    gap: 18px;
-    padding-top: 24px;
+  .arctic-intro h1 {
+    margin: 0 0 16px;
   }
 
-  .arctic-hero h1 {
-    font-size: clamp(2.4rem, 6vw, 5rem);
+  .arctic-intro p:not(.eyebrow) {
+    margin: 0 0 14px;
+    max-width: 64ch;
+  }
+
+  .arctic-lead {
+    font-size: var(--text-lead);
+  }
+
+  .field-notes {
+    border-left: 1px solid var(--line);
+    padding-left: clamp(18px, 3vw, 28px);
+  }
+
+  .field-notes-title {
+    color: var(--gold-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    margin: 0 0 8px;
+  }
+
+  .field-notes dl {
     margin: 0;
   }
 
-  .arctic-hero p:not(.eyebrow) {
+  .field-notes div {
+    border-top: 1px solid var(--divider);
+    padding: 8px 0;
+  }
+
+  .field-notes dt {
     color: var(--muted);
-    font-size: clamp(1.08rem, 1.8vw, 1.32rem);
-    margin: 0;
-    max-width: 880px;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
   }
 
-  .arctic-hero img {
-    aspect-ratio: auto;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
+  .field-notes dd {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.4;
+    margin: 2px 0 0;
+  }
+
+  .arctic-open {
+    appearance: none;
+    background: var(--thumb-placeholder-background);
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: zoom-in;
     display: block;
-    height: auto !important;
-    justify-self: center;
-    margin-top: 10px;
-    max-width: none;
-    object-fit: contain;
-    width: min(1240px, calc(100vw - 32px));
+    overflow: hidden;
+    padding: 0;
+    width: 100%;
+  }
+
+  .arctic-open img {
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+
+  .arctic-open:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arctic-open img {
+      transition: opacity 160ms ease;
+    }
+
+    .arctic-open:hover img {
+      opacity: 0.92;
+    }
+  }
+
+  .arctic-hero,
+  .gallery-item {
+    margin: 0;
+  }
+
+  .arctic-hero figcaption,
+  .gallery-item figcaption {
+    color: var(--image-caption);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: 1.45;
+    margin-top: 8px;
   }
 
   .arctic-gallery {
     column-count: 3;
-    column-gap: 18px;
+    column-gap: 22px;
+    margin-top: clamp(36px, 5vw, 56px);
   }
 
   .gallery-item {
-    appearance: none;
-    background: transparent;
-    border: 0;
     break-inside: avoid;
-    cursor: zoom-in;
-    display: block;
-    margin: 0 0 18px;
-    padding: 0;
-    position: relative;
-    text-align: left;
-    width: 100%;
-  }
-
-  .gallery-item img {
-    border-radius: 8px;
-    display: block;
-    height: auto;
-    width: 100%;
-    transition: filter 180ms ease, transform 180ms ease;
-  }
-
-  .gallery-item:hover img,
-  .gallery-item:focus-visible img {
-    filter: saturate(1.04) contrast(1.03);
-    transform: translateY(-2px);
-  }
-
-  .gallery-item:focus-visible {
-    outline: 3px solid var(--gold);
-    outline-offset: 4px;
-  }
-
-  .gallery-caption {
-    background: linear-gradient(180deg, transparent, rgba(24, 35, 31, 0.72));
-    border-radius: 0 0 8px 8px;
-    bottom: 0;
-    color: var(--surface);
-    display: grid;
-    gap: 2px;
-    left: 0;
-    opacity: 0;
-    padding: 42px 12px 12px;
-    position: absolute;
-    right: 0;
-    transition: opacity 180ms ease;
-  }
-
-  .gallery-item:hover .gallery-caption,
-  .gallery-item:focus-visible .gallery-caption {
-    opacity: 1;
-  }
-
-  .gallery-caption small {
-    opacity: 0.84;
+    margin-bottom: 24px;
   }
 
   .arctic-research-link {
-    background: rgba(var(--surface-rgb), 0.78);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--accent);
-    border-radius: 8px;
-    box-shadow: var(--shadow);
-    display: grid;
-    gap: 12px;
-    padding: clamp(20px, 4vw, 32px);
-  }
-
-  .arctic-research-link h2,
-  .arctic-research-link p {
-    margin: 0;
+    border-top: 1px solid var(--line);
+    margin-top: var(--space-section);
+    padding-top: clamp(24px, 3.5vw, 36px);
   }
 
   .arctic-research-link p {
     color: var(--muted);
-    max-width: 780px;
+    max-width: var(--measure);
   }
 
-  .arctic-research-link a {
-    font-weight: 800;
-    justify-self: start;
+  .arctic-research-links {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-small);
+    gap: 6px 24px;
+  }
+
+  .arctic-research-links a {
+    font-weight: 500;
   }
 
   .lightbox {
@@ -294,8 +362,7 @@ const heroImage = arcticImages[0];
   }
 
   .lightbox img {
-    border-radius: 8px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.36);
+    border-radius: var(--radius-sm);
     display: block;
     max-height: calc(100vh - 150px);
     max-width: 100%;
@@ -304,19 +371,20 @@ const heroImage = arcticImages[0];
 
   .lightbox figcaption {
     color: var(--scrim-text);
-    font-size: 0.95rem;
+    font-size: var(--text-small);
     text-align: center;
   }
 
   .lightbox button {
-    background: rgba(var(--control-on-scrim-rgb), 0.9);
-    border: 1px solid rgba(24, 35, 31, 0.18);
-    border-radius: 999px;
+    background: rgba(var(--control-on-scrim-rgb), 0.94);
+    border: 0;
+    border-radius: var(--radius-sm);
     color: var(--scrim-control-text);
     cursor: pointer;
     font: inherit;
-    font-weight: 800;
-    padding: 9px 13px;
+    font-size: var(--text-small);
+    font-weight: 600;
+    padding: 8px 13px;
   }
 
   .lightbox-close {
@@ -340,12 +408,21 @@ const heroImage = arcticImages[0];
   }
 
   @media (max-width: 900px) {
+    .arctic-intro {
+      grid-template-columns: 1fr;
+    }
+
+    .field-notes {
+      border-left: 0;
+      padding-left: 0;
+    }
+
     .arctic-gallery {
       column-count: 2;
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 560px) {
     .arctic-gallery {
       column-count: 1;
     }

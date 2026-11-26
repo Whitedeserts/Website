@@ -1,0 +1,224 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import EngagementMap from '../components/EngagementMap.astro';
+import FeaturedTalks from '../components/FeaturedTalks.astro';
+import SpeakingTopics from '../components/SpeakingTopics.astro';
+import { engagementStats, presentationCount, speakingPhotos } from '../data/speaking';
+import { photoSrc, photoSrcSet } from '../lib/images';
+
+const heroPhoto = speakingPhotos.geoaiInArcgis;
+const presentations = presentationCount.replace('+', '');
+---
+
+<SiteLayout
+  title="Speaking & Engagements - Mohamed Ahmed"
+  description="Talks, conference presentations, guest lectures and hands-on workshops by Mohamed Ahmed on GeoAI, foundation models, spatial data science and Earth observation, with an interactive map of engagements across Canada."
+>
+  <div class="speaking-page">
+    <header class="speaking-hero">
+      <div class="speaking-hero-copy">
+        <p class="eyebrow">Speaking &amp; Engagements</p>
+        <h1>Connecting Geography, Artificial Intelligence and Innovation</h1>
+        <p class="speaking-lead">
+          I regularly speak with universities, industry teams, researchers and students about
+          emerging geospatial technologies, artificial intelligence and how they apply to real-world
+          problems.
+        </p>
+        <p>
+          Through invited talks, conference presentations, guest lectures and hands-on workshops, I
+          share what I have learned and help connect research, education and industry. The aim is
+          always the same as in my technical work: make advanced methods understandable enough that
+          people can evaluate them, adapt them and use them responsibly.
+        </p>
+        <p class="speaking-tally">
+          More than <strong>{presentations}</strong> presentations and workshops to date, including engagements
+          with <strong>{engagementStats.academicInstitutions}</strong> academic institutions in <strong
+            >{engagementStats.canadianCities}</strong
+          > Canadian cities across
+          <strong>{engagementStats.canadianProvinces}</strong> provinces.
+        </p>
+        <p class="speaking-audiences">
+          Audiences include technical teams, students, researchers, executives, government partners
+          and mixed public audiences. <a href="#speaking-enquiries">Invite me to speak →</a>
+        </p>
+      </div>
+      <figure class="speaking-hero-photo">
+        <img
+          src={photoSrc(heroPhoto, 1200)}
+          srcset={photoSrcSet(heroPhoto)}
+          sizes="(max-width: 860px) calc(100vw - 40px), 360px"
+          width={heroPhoto.width}
+          height={heroPhoto.height}
+          alt={heroPhoto.alt}
+          loading="eager"
+          decoding="async"
+        />
+        <figcaption>{heroPhoto.caption}</figcaption>
+      </figure>
+    </header>
+
+    <EngagementMap />
+    <SpeakingTopics />
+    <FeaturedTalks />
+
+    <section
+      class="speaking-section speaking-enquiries"
+      id="speaking-enquiries"
+      aria-labelledby="speaking-enquiries-title"
+    >
+      <div>
+        <h2 id="speaking-enquiries-title">Interested in inviting me to speak?</h2>
+        <p>
+          I welcome opportunities to engage with academic institutions, industry organizations,
+          research communities and professional audiences through conferences, invited lectures,
+          panel discussions and hands-on workshops.
+        </p>
+      </div>
+      <p class="speaking-enquiries-actions">
+        <a class="button" href="/?topic=speaking#contact">Send a speaking enquiry</a>
+        <a href="mailto:contact@mohamedahmed.ca?subject=Speaking%20enquiry">Email</a>
+        <a href="https://www.linkedin.com/in/mohamedmmahmed/">LinkedIn</a>
+      </p>
+    </section>
+  </div>
+</SiteLayout>
+
+<style>
+  .speaking-hero {
+    align-items: start;
+    display: grid;
+    gap: 28px clamp(28px, 5vw, 64px);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+  }
+
+  .speaking-hero h1 {
+    margin: 0 0 18px;
+    max-width: 22ch;
+  }
+
+  .speaking-hero-copy > p:not(.eyebrow) {
+    margin: 0 0 14px;
+    max-width: 64ch;
+  }
+
+  .speaking-lead {
+    font-size: var(--text-lead);
+  }
+
+  .speaking-tally {
+    border-bottom: 1px solid var(--divider);
+    border-top: 1px solid var(--divider);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: 1.5;
+    margin: 22px 0 !important;
+    padding: 14px 0;
+  }
+
+  .speaking-tally strong {
+    color: var(--accent-strong);
+    font-weight: 650;
+  }
+
+  .speaking-audiences {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .speaking-audiences a {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .speaking-hero-photo {
+    display: grid;
+    gap: 8px;
+    margin: 6px 0 0;
+  }
+
+  .speaking-hero-photo img {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    display: block;
+    height: auto;
+    object-fit: cover;
+    object-position: 30% 50%;
+    width: 100%;
+  }
+
+  .speaking-hero-photo figcaption {
+    color: var(--image-caption);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: 1.45;
+  }
+
+  .speaking-page :global(.speaking-section) {
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 22px;
+    margin-top: var(--space-section);
+    padding-top: clamp(24px, 3.5vw, 36px);
+  }
+
+  .speaking-page :global(.speaking-section-heading) {
+    max-width: 780px;
+  }
+
+  .speaking-page :global(.speaking-section-heading h2) {
+    margin: 0;
+  }
+
+  .speaking-page :global(.speaking-section-intro) {
+    color: var(--muted);
+    margin: 10px 0 0;
+    max-width: var(--measure);
+  }
+
+  .speaking-enquiries {
+    align-items: end;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .speaking-enquiries h2 {
+    margin: 0 0 12px;
+  }
+
+  .speaking-enquiries p {
+    color: var(--muted);
+    margin: 0;
+    max-width: 62ch;
+  }
+
+  .speaking-enquiries-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-small);
+    gap: 10px 20px;
+    justify-content: flex-end;
+  }
+
+  .speaking-enquiries-actions a:not(.button) {
+    font-weight: 500;
+  }
+
+  @media (max-width: 860px) {
+    .speaking-hero,
+    .speaking-enquiries {
+      grid-template-columns: 1fr;
+    }
+
+    .speaking-hero-photo {
+      max-width: 360px;
+    }
+
+    .speaking-hero-photo img {
+      aspect-ratio: 4 / 3;
+    }
+
+    .speaking-enquiries-actions {
+      justify-content: flex-start;
+    }
+  }
+</style>

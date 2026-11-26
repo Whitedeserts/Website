@@ -1,0 +1,62 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import AffiliationsSection from '../components/AffiliationsSection.astro';
+import HonoursSection from '../components/HonoursSection.astro';
+import LeadershipTimeline from '../components/LeadershipTimeline.astro';
+import { renderMarkdown } from '../lib/markdown';
+import aboutMarkdown from '../../content/pages/about.md?raw';
+
+const html = renderMarkdown(aboutMarkdown).replace(
+  /<p><strong>([^<]+)<\/strong><\/p>/g,
+  '<p class="pull-quote">$1</p>',
+);
+---
+
+<SiteLayout
+  title="About - Mohamed Ahmed"
+  description="About Mohamed Ahmed, PhD, FRCGS: Lead Data Scientist at Esri Canada, Adjunct Professor at the University of Calgary, and Fellow of the Royal Canadian Geographical Society, working across geospatial AI, Earth observation, research and teaching."
+>
+  <article class="content content-about">
+    <Fragment set:html={html} />
+    <AffiliationsSection />
+    <HonoursSection />
+    <LeadershipTimeline />
+  </article>
+</SiteLayout>
+
+<style is:global>
+  .content-about > .content-image:first-of-type {
+    float: right;
+    margin: 6px 0 20px clamp(20px, 4vw, 40px);
+    width: min(34%, 240px);
+  }
+
+  .content-about > .content-image:first-of-type img {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    object-fit: cover;
+  }
+
+  .content-about .content-section {
+    clear: both;
+  }
+
+  .content-about > .pull-quote {
+    border-left: 2px solid var(--gold);
+    color: var(--accent-strong);
+    display: block;
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-style: italic;
+    font-weight: 500;
+    padding: 2px 0 2px 18px;
+  }
+
+  @media (max-width: 560px) {
+    .content-about > .content-image:first-of-type {
+      float: none;
+      margin: 0 0 24px;
+      width: 160px;
+    }
+  }
+</style>

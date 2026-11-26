@@ -1,140 +1,197 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import RotatingTitle from '../components/RotatingTitle.astro';
+import LineGlobe from '../components/LineGlobe.astro';
+import MilestoneFeature from '../components/MilestoneFeature.astro';
 import home from '../../content/home.json';
+import { milestones } from '../data/milestones';
+import { talks } from '../data/speaking';
 
-const rotatingTitles = [
-  'Geospatial AI & Research Lead',
-  'Lead Data Scientist',
-  'Adjunct Professor',
-  'Oceanographer',
-  'Geospatial Nerd',
+const [displayName, ...postNominals] = home.name.split(', ');
+const featuredMilestone = milestones[0];
+const introParagraphs = home.intro.split(/\n\n+/);
+const selectedTalks = [...talks].sort((a, b) => b.year - a.year).slice(0, 3);
+const formatDate = (value: string) =>
+  new Intl.DateTimeFormat('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${value}T00:00:00Z`),
+  );
+const elsewhere = [
+  { label: 'LinkedIn', url: home.linkedin.url, note: home.socialWindow.description },
+  { label: `YouTube · ${home.youtube.title}`, url: home.youtube.url, note: home.youtube.description },
+  { label: home.scholar.label, url: home.scholar.url, note: 'Peer-reviewed publications and citations.' },
 ];
 ---
 
 <SiteLayout title={home.pageTitle} description={home.metaDescription}>
-  <section class="hero">
-    <div>
+  <section class="intro" aria-labelledby="intro-name">
+    <div class="intro-globe" aria-hidden="true"><LineGlobe /></div>
+    <div class="intro-copy">
       <p class="eyebrow">
-        <a href={home.eyebrowUrl} target="_blank" rel="noreferrer">{home.eyebrow}</a>
+        <a href={home.location.mapUrl}>{home.location.coordinates}</a> · {home.location.place}
       </p>
-      <h1 class="hero-name">{home.name}</h1>
-      <RotatingTitle titles={rotatingTitles} />
-      <p class="intro">
-        {home.intro}
+      <h1 id="intro-name">
+        {displayName}
+        {postNominals.length > 0 && <span class="postnominals">{postNominals.join(', ')}</span>}
+      </h1>
+      <p class="intro-deck">{home.deck}</p>
+      {introParagraphs.map((paragraph) => <p class="intro-text">{paragraph}</p>)}
+
+      <dl class="intro-facts">
+        <div>
+          <dt>Now</dt>
+          <dd>
+            {home.details.role.title}, <a href={home.details.role.url}>{home.details.role.organization}</a>
+            · <a href={home.details.role.suffixUrl}>{home.details.role.suffix.replace(' Dept.', '')}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Teaching</dt>
+          <dd>
+            {home.details.also.title}, <a href={home.details.also.url}>{home.details.also.organization}</a>
+            · <a href={home.details.also.suffixUrl}>Department of Geography</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Fellow</dt>
+          <dd><a href="/about#honours">Royal Canadian Geographical Society</a>, 2026</dd>
+        </div>
+        <div>
+          <dt>Interests</dt>
+          <dd class="intro-interests">{home.researchInterests.join(' · ')}</dd>
+        </div>
+      </dl>
+
+      <p class="intro-actions">
+        <a class="button" href="/about">More about me</a>
+        <a class="button button--quiet" href={home.resume.url}>Download Resume</a>
+        <a class="intro-contact" href="#contact">Get in touch</a>
       </p>
-      <div class="details">
-        <div class="detail detail-current detail-role">
-          <span class="detail-label">Current role</span>
-          {home.details.role.title} - <a href={home.details.role.url} target="_blank" rel="noreferrer">{home.details.role.organization}</a>, <a href={home.details.role.suffixUrl} target="_blank" rel="noreferrer">{home.details.role.suffix}</a>
-        </div>
-        <div class="detail detail-current detail-academic">
-          <span class="detail-label">Academic role</span>
-          {home.details.also.title} - <a href={home.details.also.url} target="_blank" rel="noreferrer">{home.details.also.organization}</a>, <a href={home.details.also.suffixUrl} target="_blank" rel="noreferrer">{home.details.also.suffix}</a>
-        </div>
-        <div class="detail detail-interests">
-          <span class="detail-label">Research interests</span>
-          <div class="interest-tags">
-            {home.researchInterests.map((interest) => <span>{interest}</span>)}
-          </div>
-        </div>
-      </div>
     </div>
-    <div class="portrait-stack">
-      <figure class="portrait">
-        <img src={home.photo.publicPath} alt={home.photo.alt} />
+
+    <aside class="intro-aside" aria-label="Portrait and profiles">
+      <figure class="intro-portrait">
+        <img src={home.photo.publicPath} alt={home.photo.alt} width="640" height="800" />
       </figure>
-      <aside class="social-window" aria-labelledby="social-window-title">
-        <div class="social-copy">
-          <p class="eyebrow">{home.socialWindow.eyebrow}</p>
-          <h2 id="social-window-title">{home.socialWindow.title}</h2>
-          <p>{home.socialWindow.description}</p>
-          <a class="linkedin-cta" href={home.linkedin.url} target="_blank" rel="noreferrer">{home.socialWindow.activityLabel}</a>
-        </div>
-      </aside>
-      <aside class="youtube-window" aria-labelledby="youtube-window-title">
-        <div class="youtube-copy">
-          <div class="youtube-heading-row">
-            <img src={home.youtube.image} alt="" loading="lazy" />
-            <p class="eyebrow">{home.youtube.eyebrow}</p>
-          </div>
-          <h2 id="youtube-window-title">{home.youtube.title}</h2>
-          <p>{home.youtube.description}</p>
-          <a class="youtube-cta" href={home.youtube.url} target="_blank" rel="noreferrer">{home.youtube.label}</a>
-        </div>
-      </aside>
-    </div>
+      <ul class="elsewhere">
+        {
+          elsewhere.map((item) => (
+            <li>
+              <a href={item.url}>{item.label}</a>
+              <span>{item.note}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
   </section>
+
+  {featuredMilestone && <MilestoneFeature milestone={featuredMilestone} />}
 
   <section class="section" aria-labelledby="featured-work">
-    <h2 id="featured-work">Featured Work</h2>
-    <div class="grid">
+    <div class="section-head">
+      <h2 id="featured-work">Featured Work</h2>
+      <a href="/work">Projects and partnerships →</a>
+    </div>
+    <ol class="work-list">
       {
         home.featuredWork.map((item) => (
-          <article class="card">
-            <h3><a href={item.url}>{item.title}</a></h3>
+          <li class="work-item">
+            <p class="meta-label">{item.meta}</p>
+            <h3>
+              <a href={item.url}>{item.title}</a>
+            </h3>
             <p>{item.summary}</p>
             {'supportingLinks' in item && item.supportingLinks && (
-              <div class="support-links">
+              <p class="work-links">
                 {item.supportingLinks.map((link) => (
-                  <a href={link.url} target="_blank" rel="noreferrer">{link.label}</a>
+                  <a href={link.url}>{link.label}</a>
                 ))}
-              </div>
+              </p>
             )}
-          </article>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </section>
 
-  <section class="section" aria-labelledby="where-i-help">
+  <section class="section help" aria-labelledby="where-i-help">
     <h2 id="where-i-help">Where I Help Most</h2>
-    <div class="help-grid">
+    <ol class="help-list">
       {
         home.whereIHelp.map((item) => (
-          <article class="help-card">
+          <li>
             <h3>{item.title}</h3>
             <p>{item.summary}</p>
-          </article>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </section>
 
   <section class="section" aria-labelledby="technical-toolkit">
     <h2 id="technical-toolkit">Technical Toolkit</h2>
-    <p class="section-intro">Technologies I use to move from geospatial data and AI research to deployable applications and operational workflows.</p>
-    <div class="tech-grid">
+    <p class="section-intro">
+      Technologies I use to move from geospatial data and AI research to deployable applications
+      and operational workflows.
+    </p>
+    <dl class="toolkit">
       {
         home.technicalToolkit.map((group) => (
-          <article class="tech-card">
-            <h3>{group.category}</h3>
-            <div class="tech-tags">
-              {group.tools.map((tool) => <span>{tool}</span>)}
-            </div>
-          </article>
+          <div>
+            <dt>{group.category}</dt>
+            <dd>{group.tools.join(', ')}</dd>
+          </div>
         ))
       }
+    </dl>
+  </section>
+
+  <section class="section recent" aria-label="Recent writing and selected talks">
+    <div>
+      <div class="section-head">
+        <h2 id="recent-writing">Recent Writing</h2>
+        <a href="/writing">All writing →</a>
+      </div>
+      <ul class="dated-list">
+        {
+          home.recentWriting.map((item) => (
+            <li>
+              <time datetime={item.date}>{formatDate(item.date)}</time>
+              <a href={item.url}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      <div class="section-head">
+        <h2 id="selected-talks">Selected Talks</h2>
+        <a href="/speaking">Speaking &amp; engagements →</a>
+      </div>
+      <ul class="dated-list">
+        {
+          selectedTalks.map((talk) => (
+            <li>
+              <time datetime={String(talk.year)}>{talk.date ?? talk.year}</time>
+              <span>
+                {talk.title}
+                <span class="dated-list-note">{talk.organization}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="recent-writing">
-    <h2 id="recent-writing">Recent Writing</h2>
-    {
-      home.recentWriting.map((item) => (
-        <p class="date">
-          {item.date} · <a href={item.url}>{item.label}</a>
-        </p>
-      ))
-    }
-  </section>
-
-  <section class="contact-cta" aria-labelledby="contact-cta-title">
-    <div>
-      <p class="eyebrow">Contact</p>
+  <section class="section contact" id="contact" aria-labelledby="contact-cta-title">
+    <div class="contact-copy">
       <h2 id="contact-cta-title">{home.contactCta.title}</h2>
       <p>{home.contactCta.description}</p>
-      <a class="contact-linkedin" href={home.contactCta.primaryUrl} target="_blank" rel="noreferrer">{home.contactCta.primaryLabel}</a>
+      <p class="contact-direct">
+        <a href={`mailto:${home.contactCta.email}`}>{home.contactCta.email}</a>
+        <span aria-hidden="true">·</span>
+        <a class="contact-linkedin" href={home.contactCta.primaryUrl}>{home.contactCta.primaryLabel}</a>
+      </p>
     </div>
     <form class="contact-form" id="contact-form" data-recipient={home.contactCta.email}>
       <label>
@@ -164,8 +221,8 @@ const rotatingTitles = [
         <textarea name="message" rows="5" placeholder="Tell me what you would like to discuss, what kind of help you need, or where you would like to collaborate."></textarea>
       </label>
       <div class="message-actions">
-        <button type="button" id="prepare-fallback" aria-expanded="false" aria-controls="browser-fallback">Prepare browser fallback</button>
-        <a class="email-app-link" href={home.contactCta.secondaryUrl}>Open email app</a>
+        <a class="button email-app-link" href={home.contactCta.secondaryUrl}>Open email app</a>
+        <button type="button" class="button button--quiet" id="prepare-fallback" aria-expanded="false" aria-controls="browser-fallback">Prepare browser fallback</button>
       </div>
       <div class="browser-fallback" id="browser-fallback" hidden>
         <div class="fallback-heading">
@@ -174,9 +231,9 @@ const rotatingTitles = [
         </div>
         <textarea id="message-preview" rows="6" placeholder="Your generated message will appear here."></textarea>
         <div class="contact-actions">
-          <button type="button" id="copy-message">Copy message</button>
-          <a class="contact-secondary" id="gmail-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=contact@mohamedahmed.ca" target="_blank" rel="noreferrer">Open Gmail</a>
-          <a class="contact-secondary" id="outlook-link" href="https://outlook.office.com/mail/deeplink/compose?to=contact@mohamedahmed.ca" target="_blank" rel="noreferrer">Open Outlook</a>
+          <button type="button" class="button" id="copy-message">Copy message</button>
+          <a class="button button--quiet contact-secondary" id="gmail-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=contact@mohamedahmed.ca" target="_blank" rel="noreferrer">Open Gmail</a>
+          <a class="button button--quiet contact-secondary" id="outlook-link" href="https://outlook.office.com/mail/deeplink/compose?to=contact@mohamedahmed.ca" target="_blank" rel="noreferrer">Open Outlook</a>
         </div>
         <p class="form-note" id="copy-status" aria-live="polite">This prepares text locally in your browser.</p>
       </div>
@@ -306,6 +363,11 @@ const rotatingTitles = [
     gmailLink?.addEventListener('click', updateEmailLinks);
     outlookLink?.addEventListener('click', updateEmailLinks);
 
+    const topicSelect = contactForm?.querySelector('select[name="topic"]');
+    if (topicSelect instanceof HTMLSelectElement && new URLSearchParams(window.location.search).get('topic') === 'speaking') {
+      topicSelect.value = 'Research or speaking';
+    }
+
     updateContactOutput();
 
     prepareFallback?.addEventListener('click', () => {
@@ -335,10 +397,507 @@ const rotatingTitles = [
       }
     });
   </script>
-
-  <footer class="footer">
-    <div class="footer-links">
-      {home.footerLinks.map((link) => <a href={link.url}>{link.label}</a>)}
-    </div>
-  </footer>
 </SiteLayout>
+
+<style>
+  /* ---------- Introduction ---------- */
+  .intro {
+    display: grid;
+    gap: clamp(28px, 5vw, 64px);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+    padding-top: clamp(8px, 2vw, 20px);
+    position: relative;
+  }
+
+  .intro-globe {
+    height: 420px;
+    opacity: 0.85;
+    pointer-events: none;
+    position: absolute;
+    right: -200px;
+    top: -185px;
+    width: 420px;
+    z-index: 0;
+  }
+
+  .intro-copy,
+  .intro-aside {
+    position: relative;
+    z-index: 1;
+  }
+
+  .intro h1 {
+    font-size: var(--text-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0 0 10px;
+  }
+
+  .postnominals {
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.4em;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin-left: 0.6em;
+    white-space: nowrap;
+  }
+
+  .intro-deck {
+    color: var(--accent-strong);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-style: italic;
+    font-weight: 450;
+    margin: 0 0 22px;
+  }
+
+  .intro-text {
+    font-size: var(--text-lead);
+    line-height: 1.6;
+    margin: 0 0 16px;
+    max-width: 62ch;
+  }
+
+  .intro-facts {
+    border-top: 1px solid var(--line);
+    display: grid;
+    margin: 26px 0 0;
+    max-width: 62ch;
+  }
+
+  .intro-facts div {
+    border-bottom: 1px solid var(--divider);
+    display: grid;
+    gap: 2px 18px;
+    grid-template-columns: 92px minmax(0, 1fr);
+    padding: 9px 0;
+  }
+
+  .intro-facts dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    padding-top: 2px;
+  }
+
+  .intro-facts dd {
+    font-size: var(--text-small);
+    margin: 0;
+  }
+
+  .intro-interests {
+    color: var(--muted);
+  }
+
+  .intro-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin: 26px 0 0;
+  }
+
+  .intro-contact {
+    font-size: var(--text-small);
+    font-weight: 500;
+    margin-left: 4px;
+  }
+
+  .intro-portrait {
+    margin: 0;
+  }
+
+  .intro-portrait img {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    display: block;
+    height: auto;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .elsewhere {
+    border-top: 1px solid var(--line);
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+  }
+
+  .elsewhere li {
+    border-bottom: 1px solid var(--divider);
+    display: grid;
+    gap: 2px;
+    padding: 10px 0;
+  }
+
+  .elsewhere a {
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .elsewhere span {
+    color: var(--muted);
+    font-size: var(--text-meta);
+    line-height: 1.45;
+  }
+
+  /* ---------- Featured work ---------- */
+  .work-list {
+    display: grid;
+    gap: 0 clamp(28px, 5vw, 56px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .work-item {
+    border-top: 1px solid var(--divider);
+    padding: 22px 0 26px;
+  }
+
+  .work-item .meta-label {
+    margin-bottom: 8px;
+  }
+
+  .work-item h3 {
+    margin: 0 0 8px;
+  }
+
+  .work-item h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .work-item h3 a:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+  }
+
+  .work-item p {
+    margin: 0;
+  }
+
+  .work-item > p:not(.meta-label):not(.work-links) {
+    color: var(--ink);
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
+  .work-links {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-meta);
+    gap: 4px 16px;
+    margin-top: 10px !important;
+  }
+
+  .work-links a {
+    font-weight: 500;
+  }
+
+  /* ---------- Where I help ---------- */
+  .help-list {
+    counter-reset: help;
+    display: grid;
+    gap: 0 clamp(28px, 5vw, 56px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .help-list li {
+    border-top: 1px solid var(--divider);
+    counter-increment: help;
+    padding: 18px 0 20px 44px;
+    position: relative;
+  }
+
+  .help-list li::before {
+    color: var(--gold-text);
+    content: counter(help, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    left: 0;
+    position: absolute;
+    top: 22px;
+  }
+
+  .help-list h3 {
+    margin: 0 0 6px;
+  }
+
+  .help-list p {
+    color: var(--muted);
+    font-size: var(--text-small);
+    margin: 0;
+  }
+
+  /* ---------- Toolkit ---------- */
+  .toolkit {
+    margin: 0;
+  }
+
+  .toolkit div {
+    border-top: 1px solid var(--divider);
+    display: grid;
+    gap: 4px 32px;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    padding: 14px 0;
+  }
+
+  .toolkit dt {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .toolkit dd {
+    color: var(--muted);
+    font-size: var(--text-small);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  /* ---------- Recent ---------- */
+  .recent {
+    display: grid;
+    gap: 32px clamp(28px, 5vw, 56px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recent h2 {
+    font-size: var(--text-h3);
+    font-weight: 600;
+  }
+
+  .recent .section-head {
+    margin-bottom: 12px;
+  }
+
+  .dated-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dated-list li {
+    border-top: 1px solid var(--divider);
+    display: grid;
+    gap: 2px 16px;
+    grid-template-columns: 80px minmax(0, 1fr);
+    padding: 11px 0;
+  }
+
+  .dated-list time {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    padding-top: 2px;
+  }
+
+  .dated-list a,
+  .dated-list span {
+    font-size: var(--text-small);
+  }
+
+  .dated-list-note {
+    color: var(--muted);
+    display: block;
+    font-size: var(--text-meta) !important;
+  }
+
+  /* ---------- Contact ---------- */
+  .contact {
+    display: grid;
+    gap: 28px clamp(28px, 5vw, 56px);
+    grid-template-columns: minmax(0, 0.8fr) minmax(320px, 1.2fr);
+  }
+
+  /* The form is taller than the copy; fill the empty lower-left with faint contours. */
+  .contact-copy {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact-copy::after {
+    background: var(--contour);
+    content: '';
+    flex: 1;
+    margin: 8px -40px 0 -60px;
+    mask: var(--contour-mask-b) left center / contain no-repeat;
+    min-height: 160px;
+    pointer-events: none;
+    -webkit-mask: var(--contour-mask-b) left center / contain no-repeat;
+  }
+
+  .contact-copy p {
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  .contact-direct {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: var(--text-small);
+  }
+
+  .contact-direct a {
+    color: var(--link);
+    font-weight: 500;
+  }
+
+  .contact-form {
+    display: grid;
+    gap: 14px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-form label {
+    display: grid;
+    gap: 5px;
+  }
+
+  .contact-form label > span,
+  .fallback-heading span {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+  }
+
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-small);
+    padding: 9px 11px;
+    width: 100%;
+  }
+
+  .contact-form input:focus,
+  .contact-form select:focus,
+  .contact-form textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .contact-form input::placeholder,
+  .contact-form textarea::placeholder {
+    color: rgba(var(--placeholder-rgb), 0.75);
+  }
+
+  .contact-form textarea {
+    resize: vertical;
+  }
+
+  .message-field,
+  .message-actions,
+  .browser-fallback {
+    grid-column: 1 / -1;
+  }
+
+  .message-actions,
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .browser-fallback {
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .browser-fallback[hidden] {
+    display: none;
+  }
+
+  .fallback-heading p,
+  .form-note {
+    color: var(--muted);
+    font-size: var(--text-meta);
+    margin: 4px 0 0;
+  }
+
+  .browser-fallback textarea {
+    min-height: 150px;
+  }
+
+  @media (max-width: 900px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+    }
+
+    .work-list,
+    .help-list,
+    .recent,
+    .contact {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-copy::after {
+      display: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .intro-aside {
+      align-items: start;
+      display: grid;
+      gap: 18px;
+      grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+    }
+
+    .intro-aside .elsewhere {
+      margin: 0;
+    }
+
+    .intro-globe {
+      height: 260px;
+      opacity: 0.55;
+      right: -110px;
+      top: -120px;
+      width: 260px;
+    }
+
+    .toolkit div {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .postnominals {
+      display: block;
+      margin: 6px 0 0;
+    }
+
+    .intro-aside {
+      grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+    }
+
+    .intro-portrait {
+      max-width: 120px;
+    }
+
+    .contact-form {
+      grid-template-columns: 1fr;
+    }
+
+    .dated-list li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

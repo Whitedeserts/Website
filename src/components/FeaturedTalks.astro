@@ -1,0 +1,281 @@
+---
+import { galleryPhotos, speakingTopics, talks } from '../data/speaking';
+import { photoSrc, photoSrcSet } from '../lib/images';
+
+const topicTitle = (id: string) => speakingTopics.find((topic) => topic.id === id)?.title ?? id;
+const spotlightTalks = talks.filter((talk) => talk.photo);
+const otherTalks = talks.filter((talk) => !talk.photo).sort((a, b) => b.year - a.year);
+const place = (talk: (typeof talks)[number]) => `${talk.city}, ${talk.region}`;
+---
+
+<section
+  class="speaking-section"
+  id="featured-engagements"
+  aria-labelledby="featured-engagements-title"
+>
+  <div class="speaking-section-heading">
+    <h2 id="featured-engagements-title">Selected Talks &amp; Workshops</h2>
+    <p class="speaking-section-intro">A selection of recent talks and workshops.</p>
+  </div>
+
+  <div class="featured-photo-talks">
+    {
+      spotlightTalks.map((talk, index) => (
+        <article
+          class:list={[
+            'featured-talk',
+            'featured-talk--photo',
+            { 'featured-talk--reverse': index % 2 === 1 },
+          ]}
+        >
+          {talk.photo && (
+            <figure>
+              <img
+                src={photoSrc(talk.photo, 1200)}
+                srcset={photoSrcSet(talk.photo)}
+                sizes="(max-width: 860px) calc(100vw - 32px), 600px"
+                width={talk.photo.width}
+                height={talk.photo.height}
+                alt={talk.photo.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              {talk.photo.caption && <figcaption>{talk.photo.caption}</figcaption>}
+            </figure>
+          )}
+          <div class="featured-talk-copy">
+            <p class="featured-talk-type">{talk.type}</p>
+            <h3>{talk.title}</h3>
+            <p class="featured-talk-meta">
+              <strong>{talk.organization}</strong>
+              <span>{[talk.date ?? String(talk.year), place(talk)].join(' · ')}</span>
+            </p>
+            {talk.description && <p>{talk.description}</p>}
+            <p class="featured-talk-topics">{talk.topics.map(topicTitle).join(' · ')}</p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  {
+    galleryPhotos.length > 0 && (
+      <ul class="talk-gallery" aria-label="More photos from talks">
+        {galleryPhotos.map((photo) => (
+          <li>
+            <figure>
+              <img
+                src={photoSrc(photo, 1200)}
+                srcset={photoSrcSet(photo)}
+                sizes="(max-width: 700px) calc(100vw - 32px), 540px"
+                width={photo.width}
+                height={photo.height}
+                alt={photo.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              {photo.caption && <figcaption>{photo.caption}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    otherTalks.length > 0 && (
+      <ol class="talk-list" aria-label="More selected talks and workshops">
+        {otherTalks.map((talk) => (
+          <li>
+            <p class="talk-list-year">{talk.year}</p>
+            <div>
+              <h3>{talk.title}</h3>
+              <p class="talk-list-meta">
+                {[talk.organization, place(talk), talk.type].join(' · ')}
+              </p>
+              {talk.links && (
+                <p class="talk-list-links">
+                  {talk.links.map((link) => (
+                    <a href={link.url} target="_blank" rel="noreferrer">
+                      {link.label}
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ))}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</section>
+
+<style>
+  .featured-photo-talks {
+    display: grid;
+    gap: clamp(28px, 5vw, 48px);
+  }
+
+  .featured-talk--photo {
+    align-items: center;
+    display: grid;
+    gap: clamp(20px, 4vw, 44px);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .featured-talk--reverse figure {
+    order: 2;
+  }
+
+  .featured-talk figure {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .featured-talk img {
+    border-radius: var(--radius-sm);
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+
+  .featured-talk figcaption {
+    color: var(--image-caption);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+  }
+
+  .featured-talk-type {
+    color: var(--gold-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    margin: 0 0 8px;
+  }
+
+  .featured-talk h3 {
+    font-size: var(--text-h3);
+    line-height: 1.25;
+    margin: 0 0 10px;
+  }
+
+  .featured-talk-meta {
+    color: var(--muted);
+    display: grid;
+    font-size: 0.94rem;
+    gap: 2px;
+    margin: 0 0 12px;
+  }
+
+  .featured-talk-meta strong {
+    color: var(--ink);
+  }
+
+  .featured-talk-copy > p:not([class]) {
+    margin: 0 0 12px;
+  }
+
+  .featured-talk-topics {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    margin: 0;
+  }
+
+  .talk-gallery {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: clamp(8px, 2vw, 16px) 0 0;
+    padding: 0;
+  }
+
+  .talk-gallery figure {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .talk-gallery img {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    display: block;
+    height: auto;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .talk-gallery figcaption {
+    color: var(--image-caption);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .talk-list {
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+    margin: clamp(12px, 3vw, 24px) 0 0;
+    padding: 0;
+  }
+
+  .talk-list li {
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 4px 24px;
+    grid-template-columns: 64px minmax(0, 1fr);
+    padding: 14px 0;
+  }
+
+  .talk-list-year {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    margin: 3px 0 0;
+  }
+
+  .talk-list h3 {
+    font-size: 1.04rem;
+    line-height: 1.3;
+    margin: 0 0 3px;
+  }
+
+  .talk-list-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .talk-list-links {
+    margin: 6px 0 0;
+  }
+
+  .talk-list-links a {
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  @media (max-width: 860px) {
+    .featured-talk--photo {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-talk--reverse figure {
+      order: 0;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .talk-gallery {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .talk-list li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

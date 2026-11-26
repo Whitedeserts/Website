@@ -10,6 +10,7 @@ My research explores how **AI, geospatial data, and Earth observation** can be c
 - **Earth Observation & Environmental AI**: A second strand of my research focuses on extracting useful information from satellite, aerial, and other spatial observations. My work has included land-cover analysis, carbon monitoring, change detection, remote sensing time series, environmental modelling, and machine learning approaches for interpreting large Earth observation datasets. This work connects advances in GeoAI with practical environmental monitoring and decision support.
 - **Ocean & Climate Systems**: My foundational research focused on Arctic marine carbon cycling and the role of Arctic waters in the global carbon system. Using field observations, satellite data, spatial analysis, and environmental modelling, I studied air-sea CO₂ exchange and variability of carbon fluxes across the Canadian Arctic Archipelago and Hudson Bay. That scientific background continues to shape my approach to AI: complex environmental systems rarely reduce to a single model, dataset, or metric.
 
+![Two researchers in red Canadian Coast Guard survival suits holding a Niskin bottle for water sampling in a small boat](/arctic/web/img-0957-1600.webp "Sampling from a Niskin Bottle during Arctic Fieldworks. [More photographs from the field](/arctic-fieldwork)")
 
 ## Featured Publications
 

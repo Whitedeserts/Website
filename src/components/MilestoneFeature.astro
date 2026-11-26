@@ -1,0 +1,548 @@
+---
+import type { Milestone } from '../data/milestones';
+import { largestPhotoSrc, photoSrc, photoSrcSet } from '../lib/images';
+
+interface Props {
+  milestone: Milestone;
+}
+
+const { milestone } = Astro.props;
+const [primaryPhoto, ...supportingPhotos] = milestone.photos;
+const headingId = `${milestone.id}-title`;
+const isExternal = (url: string) => /^https?:\/\//.test(url);
+const lightboxPhotos = milestone.photos.map((photo) => ({
+  src: largestPhotoSrc(photo),
+  srcset: photoSrcSet(photo),
+  alt: photo.alt,
+  caption: photo.caption ?? '',
+}));
+const isMosaic = milestone.photos.length >= 4;
+const sizes = isMosaic
+  ? {
+      primary: '(max-width: 640px) calc(100vw - 40px), (max-width: 1160px) 48vw, 540px',
+      supporting: '(max-width: 640px) 50vw, (max-width: 1160px) 24vw, 270px',
+    }
+  : {
+      primary: '(max-width: 680px) calc(100vw - 40px), (max-width: 960px) 60vw, 380px',
+      supporting: '(max-width: 680px) calc(100vw - 40px), (max-width: 960px) 40vw, 260px',
+    };
+---
+
+<section
+  class:list={['section', 'milestone', { 'milestone--mosaic': isMosaic }]}
+  id={milestone.id}
+  aria-labelledby={headingId}
+  data-milestone
+>
+  <div class="milestone-header">
+    <div class="milestone-heading">
+      <p class="eyebrow">{milestone.label}</p>
+      <h2 id={headingId}>{milestone.title}</h2>
+      <p class="milestone-meta">
+        <span>{milestone.organization}</span>
+        <span>
+          <time datetime={milestone.isoDate}>{milestone.date}</time>
+          <span class="milestone-meta-separator" aria-hidden="true">·</span>
+          {milestone.location}
+        </span>
+      </p>
+    </div>
+    <div class="milestone-copy">
+      {milestone.body.map((paragraph) => <p>{paragraph}</p>)}
+      <div class="milestone-links">
+        {
+          milestone.links.map((link) =>
+            isExternal(link.url) ? (
+              <a href={link.url} target="_blank" rel="noreferrer">
+                {link.label}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <a href={link.url}>{link.label}</a>
+            ),
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  {
+    primaryPhoto && (
+      <div
+        class:list={[
+          'milestone-gallery',
+          { 'milestone-gallery--single': supportingPhotos.length === 0 },
+        ]}
+      >
+        {milestone.photos.map((photo, index) => (
+          <figure
+            class:list={[
+              'milestone-photo',
+              index === 0 ? 'milestone-photo--primary' : 'milestone-photo--supporting',
+            ]}
+          >
+            <a
+              class="milestone-photo-trigger"
+              href={largestPhotoSrc(photo)}
+              data-lightbox-index={index}
+              aria-haspopup="dialog"
+            >
+              <img
+                src={photoSrc(photo, 1024)}
+                srcset={photoSrcSet(photo)}
+                sizes={index === 0 ? sizes.primary : sizes.supporting}
+                width={photo.width}
+                height={photo.height}
+                alt={photo.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="milestone-photo-hint" aria-hidden="true">
+                View larger
+              </span>
+              <span class="sr-only">View larger photo</span>
+            </a>
+            {photo.caption && <figcaption>{photo.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    )
+  }
+
+  <dialog
+    class="milestone-lightbox"
+    aria-label={`${milestone.title}: photographs`}
+    data-lightbox-dialog
+  >
+    <div class="milestone-lightbox-frame">
+      <figure>
+        <img data-lightbox-image alt="" sizes="(max-width: 1200px) 92vw, 1100px" />
+        <figcaption>
+          <span data-lightbox-caption></span>
+          {
+            lightboxPhotos.length > 1 && (
+              <span class="milestone-lightbox-count" data-lightbox-count aria-live="polite" />
+            )
+          }
+        </figcaption>
+      </figure>
+      <div class="milestone-lightbox-controls">
+        {
+          lightboxPhotos.length > 1 && (
+            <>
+              <button type="button" data-lightbox-prev>
+                Previous<span class="sr-only"> photo</span>
+              </button>
+              <button type="button" data-lightbox-next>
+                Next<span class="sr-only"> photo</span>
+              </button>
+            </>
+          )
+        }
+        <button type="button" data-lightbox-close autofocus
+          >Close<span class="sr-only"> photo viewer</span></button
+        >
+      </div>
+    </div>
+  </dialog>
+  <script
+    is:inline
+    type="application/json"
+    data-lightbox-photos
+    set:html={JSON.stringify(lightboxPhotos)}
+  />
+</section>
+
+<script>
+  type LightboxPhoto = { src: string; srcset: string; alt: string; caption: string };
+
+  document.querySelectorAll<HTMLElement>('[data-milestone]').forEach((section) => {
+    const dialog = section.querySelector('[data-lightbox-dialog]');
+    const image = section.querySelector('[data-lightbox-image]');
+    const caption = section.querySelector('[data-lightbox-caption]');
+    const count = section.querySelector('[data-lightbox-count]');
+    const data = section.querySelector('[data-lightbox-photos]');
+    const triggers = Array.from(
+      section.querySelectorAll<HTMLAnchorElement>('[data-lightbox-index]'),
+    );
+
+    if (
+      !(dialog instanceof HTMLDialogElement) ||
+      !(image instanceof HTMLImageElement) ||
+      typeof dialog.showModal !== 'function'
+    )
+      return;
+
+    const photos = JSON.parse(data?.textContent || '[]') as LightboxPhoto[];
+    let activeIndex = 0;
+    let touchStartX = 0;
+
+    const show = (index: number) => {
+      activeIndex = (index + photos.length) % photos.length;
+      const photo = photos[activeIndex];
+      image.srcset = photo.srcset;
+      image.src = photo.src;
+      image.alt = photo.alt;
+      if (caption) caption.textContent = photo.caption;
+      if (count) count.textContent = `${activeIndex + 1} of ${photos.length}`;
+    };
+
+    triggers.forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        show(Number(trigger.dataset.lightboxIndex));
+        dialog.showModal();
+        document.documentElement.classList.add('has-open-dialog');
+      });
+    });
+
+    section
+      .querySelector('[data-lightbox-prev]')
+      ?.addEventListener('click', () => show(activeIndex - 1));
+    section
+      .querySelector('[data-lightbox-next]')
+      ?.addEventListener('click', () => show(activeIndex + 1));
+    section.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dialog.close();
+        return;
+      }
+      if (photos.length < 2) return;
+      if (event.key === 'ArrowLeft') show(activeIndex - 1);
+      if (event.key === 'ArrowRight') show(activeIndex + 1);
+    });
+
+    dialog.addEventListener(
+      'touchstart',
+      (event) => {
+        touchStartX = event.changedTouches[0]?.screenX ?? 0;
+      },
+      { passive: true },
+    );
+
+    dialog.addEventListener(
+      'touchend',
+      (event) => {
+        const delta = (event.changedTouches[0]?.screenX ?? touchStartX) - touchStartX;
+        if (photos.length < 2 || Math.abs(delta) < 48) return;
+        show(delta > 0 ? activeIndex - 1 : activeIndex + 1);
+      },
+      { passive: true },
+    );
+
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('has-open-dialog');
+      triggers[activeIndex]?.focus();
+    });
+  });
+</script>
+
+<style>
+  .milestone {
+    align-items: start;
+    display: grid;
+    gap: 28px clamp(28px, 5vw, 56px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .milestone-heading h2 {
+    margin: 0 0 10px;
+  }
+
+  .milestone-meta {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+
+  .milestone-meta > span {
+    display: block;
+  }
+
+  .milestone-meta-separator {
+    margin: 0 0.15em;
+  }
+
+  .milestone-copy p {
+    font-size: var(--text-small);
+    line-height: 1.65;
+    margin: 0 0 12px;
+    max-width: 60ch;
+  }
+
+  .milestone-links {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-small);
+    gap: 4px 18px;
+    margin-top: 4px;
+  }
+
+  .milestone-links a {
+    font-weight: 500;
+  }
+
+  .milestone-gallery {
+    align-items: end;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .milestone-gallery--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .milestone-photo--primary:nth-last-child(3) {
+    align-self: start;
+    grid-row: span 2;
+  }
+
+  /* Four or more photos: text above, a full-width mosaic below. */
+  .milestone--mosaic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .milestone--mosaic .milestone-header {
+    display: grid;
+    gap: 8px clamp(28px, 5vw, 56px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .milestone--mosaic .milestone-gallery {
+    align-items: start;
+    grid-template-areas:
+      'primary second fourth'
+      'primary third fourth';
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .milestone--mosaic .milestone-photo:nth-child(1) {
+    grid-area: primary;
+    grid-row: primary;
+  }
+
+  .milestone--mosaic .milestone-photo:nth-child(2) {
+    grid-area: second;
+  }
+
+  .milestone--mosaic .milestone-photo:nth-child(3) {
+    grid-area: third;
+  }
+
+  .milestone--mosaic .milestone-photo:nth-child(4) {
+    grid-area: fourth;
+  }
+
+  .milestone--mosaic .milestone-photo:nth-child(4) .milestone-photo-trigger img {
+    aspect-ratio: auto;
+  }
+
+  .milestone--mosaic .milestone-photo:nth-child(n + 5) {
+    display: none;
+  }
+
+  .milestone-photo {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .milestone-photo-trigger {
+    border-radius: var(--radius-sm);
+    cursor: zoom-in;
+    display: block;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .milestone-photo-trigger img {
+    aspect-ratio: 3 / 2;
+    background: var(--thumb-placeholder-background);
+    display: block;
+    height: auto;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .milestone-photo-hint {
+    background: rgba(var(--control-on-scrim-rgb), 0.92);
+    border-radius: var(--radius-sm);
+    bottom: 10px;
+    color: var(--scrim-control-text);
+    font-size: var(--text-meta);
+    font-weight: 600;
+    opacity: 0;
+    padding: 3px 8px;
+    position: absolute;
+    right: 10px;
+  }
+
+  .milestone-photo-trigger:hover .milestone-photo-hint,
+  .milestone-photo-trigger:focus-visible .milestone-photo-hint {
+    opacity: 1;
+  }
+
+  .milestone-photo-trigger:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .milestone-photo figcaption {
+    color: var(--image-caption);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: 1.45;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .milestone-photo-hint {
+      transition: opacity 160ms ease;
+    }
+  }
+
+  .milestone-lightbox {
+    background: transparent;
+    border: 0;
+    color: var(--scrim-text);
+    height: 100%;
+    max-height: none;
+    max-width: none;
+    padding: 24px;
+    width: 100%;
+  }
+
+  .milestone-lightbox::backdrop {
+    background: var(--overlay);
+  }
+
+  .milestone-lightbox[open] {
+    align-items: center;
+    display: grid;
+    justify-items: center;
+  }
+
+  .milestone-lightbox-frame {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    max-width: min(1100px, 92vw);
+  }
+
+  .milestone-lightbox figure {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .milestone-lightbox img {
+    border-radius: var(--radius-sm);
+    display: block;
+    height: auto;
+    max-height: calc(100vh - 170px);
+    max-width: 100%;
+    object-fit: contain;
+    width: auto;
+  }
+
+  .milestone-lightbox figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-small);
+    gap: 4px 14px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .milestone-lightbox-count {
+    font-family: var(--font-mono);
+    opacity: 0.78;
+  }
+
+  .milestone-lightbox-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .milestone-lightbox button {
+    background: rgba(var(--control-on-scrim-rgb), 0.94);
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--scrim-control-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 600;
+    padding: 7px 14px;
+  }
+
+  .milestone-lightbox button:hover {
+    background: #ffffff;
+  }
+
+  .milestone-lightbox button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  :global(.has-open-dialog) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 860px) {
+    .milestone {
+      grid-template-columns: 1fr;
+    }
+
+    .milestone--mosaic .milestone-header {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .milestone--mosaic .milestone-gallery {
+      grid-template-areas:
+        'primary primary'
+        'second fourth'
+        'third fourth';
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .milestone-gallery {
+      grid-template-columns: 1fr;
+    }
+
+    .milestone-photo--primary:nth-last-child(3) {
+      grid-row: auto;
+    }
+
+    .milestone-lightbox {
+      padding: 14px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .milestone--mosaic .milestone-gallery {
+      grid-template-areas: none;
+      grid-template-columns: 1fr;
+    }
+
+    .milestone--mosaic .milestone-photo {
+      grid-area: auto !important;
+    }
+  }
+</style>

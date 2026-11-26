@@ -10,11 +10,37 @@ I am particularly interested in the connection between:
 
 This systems perspective shapes how I approach applied AI. Model performance matters, but so do data quality, uncertainty, reproducibility, usability, and the context in which the technology is ultimately applied.
 
-### My current work at Esri Canada spans three areas.
+It also means keeping people at the centre. AI can help explore data, automate repetitive steps and accelerate analysis, but asking the right questions, defining the problem, validating results, interpreting what they mean and turning insight into action remain human work.
 
-- **GeoAI for Imagery**: I develop and evaluate computer vision workflows for satellite, aerial, drone, and enterprise imagery. Applications include object detection, image classification, semantic segmentation, change detection, and geospatial foundation models. Beyond model performance, I focus on how these workflows handle real-world variation in imagery, data quality, scale, and operational requirements. A major focus is making these capabilities usable within established GIS workflows rather than leaving them as standalone research prototypes.
-- **Geospatial Foundation Models**: I work on integrating emerging foundation models with operational geospatial environments, including model configuration, metadata, integration testing, packaging, and workflows for Earth observation analysis. A key part of this work is understanding how these models perform across real-world datasets, resolutions, geographies, and analytical tasks; not just controlled benchmarks. This work explores how increasingly general AI models can become practical tools for spatial analysis.
-- **Generative & Agentic AI**: I also explore how LLMs, retrieval-augmented generation, AI assistants, and agentic systems can change the way people interact with geospatial technology. The interesting question is not simply whether an AI agent can call a tool. It is how AI systems can help people discover, execute, explain, and repeat complex spatial workflows reliably. I am particularly interested in tool orchestration, retrieval and grounding, workflow planning, human oversight, and the reliability of multi-step geospatial reasoning.
+![Diagram with Human Expertise at the centre, described as knowledge, judgment, experience and curiosity, surrounded by seven connected steps: ask the right questions; define the problem; use AI for support (explore, automate, generate, accelerate); analyse and validate; interpret and make sense; communicate and collaborate; and turn insights into action](/work/human-expertise-1077.webp "AI supports the work; judgment, interpretation and decisions stay with people.")
+
+## Current Work at Esri Canada
+
+At Esri Canada, my work spans three connected areas, each focused on making AI usable inside the geospatial workflows people already rely on.
+
+### GeoAI for Imagery
+
+![Aerial drone image of a residential neighbourhood with coloured bounding boxes and confidence scores marking detected cars and swimming pools](/work/geoai-imagery-detection-1600.webp "Detecting human-made features, such as vehicles and swimming pools, in drone imagery.")
+
+I develop and evaluate computer vision workflows for satellite, aerial, drone and enterprise imagery, including object detection, image classification, semantic segmentation and change detection. Increasingly, this means applying foundation models to detect human-made features such as buildings, vehicles and swimming pools at scale.
+
+Beyond model accuracy, I focus on how these workflows cope with real-world variation in imagery, data quality and scale, so they work inside established GIS workflows rather than remaining standalone research prototypes.
+
+### Geospatial Foundation Models
+
+![False-colour satellite image of a mountain valley with detected change areas highlighted in green, pink and red](/work/foundation-model-change-detection-587.webp "Mapping landscape change with a geospatial foundation model, shown over false-colour satellite imagery.")
+
+I integrate emerging geospatial foundation models into operational environments, from model configuration and metadata to packaging, integration testing and Earth observation workflows. One focus is change detection: comparing imagery over time to map how landscapes are changing.
+
+A key question is how these models perform across real-world datasets, resolutions, geographies and tasks, not just controlled benchmarks, and how increasingly general AI models can become practical tools for spatial analysis.
+
+### Generative & Agentic AI
+
+![Montréal Live Digital Twin web application showing a 3D city map with panels for mobility, environment, BIXI bike stations, trees and traffic cameras](/work/montreal-digital-twin-1484.webp "Montréal Live Digital Twin: an interactive web map experience combining mobility, environment and live camera data.")
+
+I explore how LLMs, retrieval-augmented generation, AI assistants and agentic systems can change the way people interact with geospatial technology, including map experiences people can explore through conversation: asking questions of a web map in plain language and getting grounded, explainable answers.
+
+The interesting question is not simply whether an AI agent can call a tool, but whether it can help people discover, run, explain and repeat complex spatial workflows reliably. I am particularly interested in tool orchestration, retrieval and grounding, workflow planning, human oversight, and the reliability of multi-step geospatial reasoning.
 
 ## Selected Projects & Research Partnerships
 
