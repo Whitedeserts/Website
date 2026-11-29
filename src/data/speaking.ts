@@ -567,6 +567,18 @@ export const talks: Talk[] = [
       'Combining satellite imagery and reanalysis data with machine learning to estimate seawater pCO₂ and carbon uptake in Hudson Bay, where ship-based observations are sparse.',
   },
   {
+    id: 'sait-2023-geoai',
+    year: 2023,
+    date: 'October 2023',
+    title: 'GeoAI Capabilities in ArcGIS',
+    organization: 'Southern Alberta Institute of Technology (SAIT)',
+    type: 'University talk',
+    city: 'Calgary',
+    region: 'Alberta',
+    country: 'Canada',
+    topics: ['geoai'],
+  },
+  {
     id: 'western-2023-workshop',
     year: 2023,
     title: 'Object Detection Using Deep Learning',
