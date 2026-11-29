@@ -9,7 +9,9 @@ import { talks } from '../data/speaking';
 const [displayName, ...postNominals] = home.name.split(', ');
 const featuredMilestone = milestones[0];
 const introParagraphs = home.intro.split(/\n\n+/);
-const selectedTalks = [...talks].sort((a, b) => b.year - a.year).slice(0, 3);
+const selectedTalks = talks.filter((talk) => talk.onHomepage).slice(0, 3);
+const shortTalkDate = (talk: (typeof talks)[number]) =>
+  talk.date ? talk.date.replace(/^(\w{3})\w*/, '$1') : String(talk.year);
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${value}T00:00:00Z`),
@@ -171,7 +173,7 @@ const elsewhere = [
         {
           selectedTalks.map((talk) => (
             <li>
-              <time datetime={String(talk.year)}>{talk.date ?? talk.year}</time>
+              <time datetime={String(talk.year)}>{shortTalkDate(talk)}</time>
               <span>
                 {talk.title}
                 <span class="dated-list-note">{talk.organization}</span>
