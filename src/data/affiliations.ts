@@ -12,6 +12,14 @@ export type Affiliation = {
   summary: string;
   contributions?: string[];
   url?: string;
+  logo?: string;
+};
+
+const logos = {
+  ucalgary: '/logos/university-of-calgary.webp',
+  sait: '/logos/sait.svg',
+  mru: '/logos/mount-royal-university.svg',
+  rcgs: '/logos/royal-canadian-geographical-society.svg',
 };
 
 export const affiliations: Affiliation[] = [
@@ -31,6 +39,7 @@ export const affiliations: Affiliation[] = [
       'Connecting coursework with industry practice through applied workflows, case studies and emerging technologies.',
     ],
     url: 'https://arts.ucalgary.ca/geography/',
+    logo: logos.ucalgary,
   },
   {
     id: 'sait-program-advisory-committee',
@@ -47,15 +56,30 @@ export const affiliations: Affiliation[] = [
       'Helping align academic programming with evolving GIS employment requirements.',
     ],
     url: 'https://www.sait.ca/programs-and-courses/degrees/bachelor-of-applied-technology-geographic-information-systems',
+    logo: logos.sait,
+  },
+  {
+    id: 'mru-sds-industry-board',
+    category: 'Advisory role',
+    role: 'Industry Board Member',
+    organization: 'Mount Royal University (MRU)',
+    unit: 'Spatial Data Science (SDS) Program',
+    since: '2025',
+    summary:
+      'Providing industry perspective to help connect GIS, programming and data analytics education with real-world geospatial practice and career pathways.',
+    url: 'https://mru.ca/SDS',
+    logo: logos.mru,
   },
   {
     id: 'ucalgary-water-institute',
     category: 'Research membership',
     role: 'Member',
     organization: 'Water Institute, University of Calgary',
+    since: '2026',
     summary:
       'Part of an interdisciplinary research community focused on water and its environmental and societal challenges.',
     url: 'https://researchdirectory.ucalgary.ca/water-institute/people',
+    logo: logos.ucalgary,
   },
   {
     id: 'rcgs-fellow',
@@ -66,5 +90,6 @@ export const affiliations: Affiliation[] = [
     summary:
       'Member of the College of Fellows, a community dedicated to advancing geographic knowledge and understanding.',
     url: 'https://rcgs.org/',
+    logo: logos.rcgs,
   },
 ];
